@@ -30,15 +30,18 @@ Each run creates a **new** form and spreadsheet; nothing is overwritten.
 - Degree question: options reduced to Bachelor's / Master's / PhD / Other / I do not study.
 - Current plan question: now a checkbox question, "Which of these describes your AI assistant plans right now? Select all that apply.", with the options: I only use free versions; I pay full price for a plan; I pay a student discount; I have a plan for free through a student offer, trial or promotion; I have a plan paid by my university or employer. In the pilot, a single answer could not record a free student plan (the old question asked about a "paid or discounted" plan) or two plans of different kinds.
 - The next question is now titled "If you have a plan, which one(s)?" (was "If yes, which plan(s)?").
+- In that question, the options "Google AI Plus" and "Google AI Pro or Ultra" were renamed "Google AI Plus (Gemini)" and "Google AI Pro or Ultra (Gemini)" (between 17 and 22 November; found in the data).
 
 To rebuild the form actually used, run the script with `PILOT = false` and apply the last three changes by hand.
 
 **Answers given before these changes** are recoded in the analysis by rules applied to everyone, never by editing single answers:
 
-- old degree answers are merged into the new categories (every "Bachelor's, ..." becomes Bachelor's, every "Master's, ..." becomes Master's);
-- each old plan answer becomes the matching ticked option ("No, I only use free versions" becomes "I only use free versions", and so on);
-- "has a free student plan now" is built for everyone from both the current plan question and the past student plan question ("Yes, and it is still active");
-- anyone who ticks "I only use free versions" together with a plan counts as having a plan.
+- old degree answers are merged into the new categories (every "Bachelor's, ..." becomes Bachelor's, every "Master's, ..." becomes Master's, "Single-cycle degree" becomes Other);
+- each old plan answer becomes the matching option ("No, I only use free versions" becomes "I only use free versions", and so on);
+- " (Gemini)" is removed from the Google plan names, so each plan has one name;
+- has-a-plan rule: a person has a plan if they tick a plan in the current plan question, name one in the follow-up question, or say their student plan is "still active"; "only free versions" is the opposite.
+
+The rules are applied in `analysis/01_clean_data.py`; the main README ("Data and cleaning") lists all the cleaning steps.
 
 ## What the form contains
 

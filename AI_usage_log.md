@@ -31,3 +31,7 @@
 - **Profile questions.** Drafted the wording and answer options of the profile questions listed in the README, and the pilot feedback questions.
 - **Check.** Checked that every plan in Q1 to Q12 matches `02_chosen_design_12q.csv` and that no free plan breaks the restriction.
 - **Documentation.** Added `survey/README.md` and updated `README.md` (status, survey protocol, holdout step in the planned analysis).
+
+## 29-30 November 2026
+- **Data cleaning.** A team member wrote the cleaning script `analysis/01_clean_data.py`, step by step, with Claude's support: Claude explained the pandas functions used (reading, renaming, `duplicated`, `replace`, `str.contains`, `concat`, `max(axis=1)`) and suggested code for each step when asked. The team member reviewed, ran and assembled the code. The decisions were made by the team.
+- **Documentation.** Claude drafted the "Data and cleaning" section of `README.md`, the updates to `survey/README.md` and the changes to the team document, which the team reviewed.

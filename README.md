@@ -8,6 +8,8 @@ A choice-based conjoint study of AI assistant plans (ChatGPT, Gemini, Claude). I
 
 **17 November 2026: the pilot is done and the survey is live.** The pilot did not change the choice questions, so the same form is used for the survey: the pilot text and feedback page were removed, and two profile questions were improved, by hand in Google Forms. The script was not changed; the differences are listed in `survey/README.md`. Pilot answers are kept in the data.
 
+**28-30 November 2026: the survey is closed and the data are cleaned.** 53 answers were collected (15 to 28 November); after removing one double submission, **52 respondents** are analysed. The cleaning is described under "Data and cleaning"; the R analysis is next.
+
 ## Research questions
 
 - How price-sensitive are people, and how much more attractive is a free plan than a paid one?
@@ -109,7 +111,36 @@ A Monte Carlo simulation draws respondents with different part-worths, simulates
 - There is no screening: students and workers both answer. Profile questions at the end are used to compare groups: assistants used in the last month, main assistant for study or work and for everyday use, current plans (select all: only free versions, full price, student discount, free through a student offer, trial or promotion, paid by a university or employer) and which plans, past free or discounted student plans, how often free limits are hit, studying / working / both / neither, field of study, degree (Bachelor's, Master's, PhD, other), age, gender.
 - After the pilot, two profile questions were changed by hand in Google Forms: the degree years were merged into one option per degree, and the current plan question became a select-all question, because a single answer could not record a free student plan or two plans of different kinds. Answers given before the change are recoded by rules applied to everyone, never by editing single answers (`survey/README.md`).
 
-**Data format.** One row per option shown: `resp.id, ques, alt, assistant, price, usage, extras, price.num, choice`. `make_long_data()` in script 03 builds it from a table of chosen options (`Q1 ... Q12`), made from the Google Forms export by mapping Option A/B/C to 1/2/3. `Q13` is kept apart for the holdout check.
+**Data format.** One row per option shown: `resp.id, ques, alt, assistant, price, usage, extras, price.num, choice`. `make_long_data()` in script 03 builds it from a table of chosen options (`Q1 ... Q12`): this is `data/clean/choices.csv` (see below). `Q13` is kept apart for the holdout check.
+
+## Data and cleaning
+
+The Google Forms export is cleaned in Python (pandas) by `analysis/01_clean_data.py`. Run it from the repository root: `python analysis/01_clean_data.py`. The raw file is never edited by hand.
+
+**Input.** `data/raw/responses.csv`: the CSV downloaded from Google Forms, 53 answers and 34 columns.
+
+**Steps.**
+
+1. Read every column as text; remove the spaces at the end of two column titles; drop the 8 untitled columns, which hold the answers to the pilot feedback page deleted on 17 November.
+2. Give every column a short name (`Q1` to `Q13`, `plan_now`, `degree`, `age`, ...).
+3. Note the survey period (15 to 28 November), then drop the timestamp.
+4. Remove one double submission: two answers identical in all 25 questions (13 choices and 12 profile questions), sent one day apart; the first is kept. Among all other pairs of respondents, at most 6 of the 12 profile answers match. Respondents are numbered 1 to 52 (`resp.id`).
+5. Choices: Option A / B / C become 1 / 2 / 3.
+6. Recode the old wording of the 7 pilot answers, with one rule for every row: the degree years become Bachelor's or Master's ("Single-cycle degree" becomes Other), and the old plan answers become the matching new options (`survey/README.md`).
+7. Give each plan one name: the Google options were renamed after the pilot ("Google AI Plus" became "Google AI Plus (Gemini)"), so " (Gemini)" is removed.
+8. Multi-select questions: one 0/1 column per option analysed (`plan_...`, `used_chatgpt`, `used_gemini`, `used_claude`).
+9. Has-a-plan rule: a person has a plan if any answer says so: a plan ticked in the current plan question, a plan named in the follow-up question, or a student plan "still active". 22 people ticked "I only use free versions", but 12 of them also reported a plan elsewhere; after the rule, 42 have a plan and 10 use free versions only.
+10. `age` as a number; `student` = 1 for "Studying" or "Both studying and working"; field and degree are left empty for non-students (5 non-students had answered them anyway, probably with a past degree).
+11. Save the two files below.
+
+**Output.**
+
+| File | Rows | What it contains |
+|---|---|---|
+| `data/clean/choices.csv` | 52, one per respondent | `resp.id` and `Q1` to `Q12`: the option chosen in each design question (1 = A, 2 = B, 3 = C). The input of `make_long_data()` for the models. |
+| `data/clean/respondents_clean.csv` | 52, one per respondent | Everything: `resp.id`; `Q1` to `Q13` (1/2/3, Q13 is the holdout); the profile answers with short names (`used_last_month`, `main_study_work`, `main_everyday`, `plan_now`, `plan_which`, `past_student_plan`, `hit_limit`, `status`, `field`, `degree`, `age`, `gender`); and the columns built in steps 8 to 10: `plan_free_only`, `plan_full_price`, `plan_student_discount`, `plan_free_offer`, `plan_employer`, `used_chatgpt`, `used_gemini`, `used_claude`, `has_plan`, `student`. Used for the holdout check, the descriptives and the comparisons between groups. |
+
+**The sample.** 52 respondents: 35 students (29 studying, 6 also working), 14 working, 3 neither; 33 men and 19 women; age 20 to 35 (mean 24.6). 42 have some AI plan and 10 use free versions only.
 
 ## Limitations
 
@@ -119,6 +150,7 @@ A Monte Carlo simulation draws respondents with different part-worths, simulates
 - **Only three prices, one of them zero.** A special value of "free" cannot be separated from a curved price effect, and values between EUR 7.99 and 20.99 rest on a straight-line assumption.
 - **Main effects only.** Interactions, such as streaming being worth more with one assistant, are not estimated.
 - **Brand mixes several things**: perceived quality, familiarity and the name itself.
+- **Profile answers were sometimes inconsistent**, for example "I only use free versions" together with a paid plan; they were resolved with one rule for everyone (has-a-plan rule), but the kind of plan is unknown for 4 people.
 - **Usage is a label.** "4x the free version" means different things to different people; we measure the value of the label firms actually use.
 
 ## Repository
@@ -127,6 +159,9 @@ A Monte Carlo simulation draws respondents with different part-worths, simulates
 |---|---|
 | `design_price_level/` | **The final design**: scripts and results |
 | `survey/` | The Google Form: question images, the Apps Script that builds the form, the pilot, and the changes made by hand after it |
+| `data/raw/` | The Google Forms export, unchanged |
+| `data/clean/` | The cleaned data: `choices.csv` and `respondents_clean.csv` |
+| `analysis/` | `01_clean_data.py` (data cleaning); the R analysis will be added here |
 | `archive/` | Designs we considered and did not field (see `archive/README.md`) |
 | `install_packages.R` | Installs the R packages (run once) |
 | `references/sources.md` | Price sources and literature |

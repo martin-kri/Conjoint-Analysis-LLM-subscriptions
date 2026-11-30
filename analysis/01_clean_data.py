@@ -41,7 +41,7 @@ df = df.rename(columns=rename)
 
 # Check: every column should now have a short name
 print(df.columns.tolist())
-print(df.shape)   # should be (53, 26)
+print(df.shape)   # (53, 26)
 
 
 # 3. Survey period (for the report), then drop the timestamp: the model doesn't need it,
@@ -98,3 +98,74 @@ df["plan_which"] = df["plan_which"].str.replace(" (Gemini)", "", regex=False)
 print(df["degree"].value_counts(dropna=False))     # Master's 23, Bachelor's 14, I do not study 14, Other 1
 print(df["plan_now"].value_counts())               # no "Yes, ..." / "No, ..." left
 print(df["plan_which"].value_counts())             # no "(Gemini)" left
+
+# 8. Multi-select questions: one 0/1 column per option we analyse.
+#    Several options can be in one cell, joined by ";"
+#    (e.g. "I pay full price for a plan;I have a plan paid by my university or employer"),
+#    so use str.contains ("does the text contain this option?"), not ==.
+#    .astype(int): True/False -> 1/0.  na=False: an empty cell counts as 0.
+df["plan_free_only"]        = df["plan_now"].str.contains("I only use free versions", na=False).astype(int)
+df["plan_full_price"]       = df["plan_now"].str.contains("I pay full price", na=False).astype(int)
+df["plan_student_discount"] = df["plan_now"].str.contains("I pay a student discount", na=False).astype(int)
+df["plan_free_offer"]       = df["plan_now"].str.contains("student offer, trial or promotion", na=False).astype(int)
+df["plan_employer"]         = df["plan_now"].str.contains("university or employer", na=False).astype(int)
+
+# The three assistants in our study, from "used in the last month"
+df["used_chatgpt"] = df["used_last_month"].str.contains("ChatGPT", na=False).astype(int)
+df["used_gemini"]  = df["used_last_month"].str.contains("Gemini", na=False).astype(int)
+df["used_claude"]  = df["used_last_month"].str.contains("Claude", na=False).astype(int)
+
+print(df["plan_free_only"].sum())   # 22: ticked "only free", but some of them also report a plan (step 9)
+
+
+# 9. Has-a-plan rule, the same for everyone: a person has a plan if ANY of their answers says so.
+#    Fixes the contradictions: 6 ticked "only free" AND a plan, 4 ticked "only free" but named a
+#    paid plan in plan_which, 2 said "only free" but their student plan is "still active".
+
+# ticked: did they tick at least one kind of plan in plan_now?
+#   max(axis=1) travels across the 4 columns for each person: 1 if any of them is 1
+#   ("I only use free versions" is left out on purpose: it is the opposite of having a plan)
+ticked = df[["plan_full_price", "plan_student_discount",
+             "plan_free_offer", "plan_employer"]].max(axis=1)
+
+# named: did they write any plan in "If you have a plan, which one(s)?"  (notna = not empty)
+named = df["plan_which"].notna().astype(int)
+
+# active: did they say their student plan is still active?
+active = (df["past_student_plan"] == "Yes, and it is still active").astype(int)
+
+# has_plan: put the three yes/no columns side by side (concat, axis=1 = as columns),
+#   then max(axis=1) across each row: 1 if at least one of the three says they have a plan
+df["has_plan"] = pd.concat([ticked, named, active], axis=1).max(axis=1)
+
+# Only free = no plan at all: the opposite of has_plan (1 -> 0, 0 -> 1)
+df["plan_free_only"] = 1 - df["has_plan"]
+
+print(df["has_plan"].value_counts())   # 1: 42 people with a plan, 0: 10 only free
+
+# 10. Profile columns
+# age: text -> number (it was read as text because of dtype=str)
+df["age"] = pd.to_numeric(df["age"])
+
+# student: 1 if they study now ("Both" counts as student: still enrolled, can use student offers)
+df["student"] = df["status"].isin(["Studying", "Both studying and working"]).astype(int)
+
+# field and degree are only for students ("If you study: ..."). Non-students get an empty cell:
+# this removes "I do not study" and the 5 non-students who still answered (probably a past degree)
+df.loc[df["student"] == 0, ["field", "degree"]] = None
+
+print(df["student"].sum())                         # 35 students (29 studying + 6 both)
+print(df["degree"].value_counts(dropna=False))     # Master's 21, Bachelor's 13, Other 1, empty 17
+
+
+# 11. Save the clean data
+# put resp.id as the first column
+df = df[["resp.id"] + [c for c in df.columns if c != "resp.id"]]
+
+# everything, one row per respondent (Q13 is here, for the holdout check)
+df.to_csv("data/clean/respondents_clean.csv", index=False)
+
+# only the 12 design questions: the table make_long_data() in R expects
+df[["resp.id"] + qs[:12]].to_csv("data/clean/choices.csv", index=False)
+
+print(df.shape)                                    # 52 rows
