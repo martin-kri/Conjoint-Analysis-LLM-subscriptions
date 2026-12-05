@@ -392,10 +392,13 @@ for (num_clusters in 2:8) {
 evaluation_vector
 
 png("analysis/figures/silhouette_by_k.png", width = 800, height = 600, res = 120)
+par(mar = c(4.5, 4.5, 1, 1))
 plot(evaluation_vector$num_clusters, evaluation_vector$average_silhouette_width,
-     xlab = "Number of clusters", ylab = "Average silhouette width", pch = 19)
+     xlab = "Number of segments", ylab = "Average silhouette width",
+     pch = 19, ylim = c(0, 0.55), las = 1)
 grid()
-abline(h = 0.5, col = "red")
+abline(h = 0.5, col = "red", lty = 2)
+text(5, 0.5, "rule of thumb for a good clustering (0.5)", col = "red", pos = 3, cex = 0.8)
 dev.off()
 
 
