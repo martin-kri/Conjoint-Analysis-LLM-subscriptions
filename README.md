@@ -8,7 +8,9 @@ A choice-based conjoint study of AI assistant plans (ChatGPT, Gemini, Claude). I
 
 **17 November 2026: the pilot is done and the survey is live.** The pilot did not change the choice questions, so the same form is used for the survey: the pilot text and feedback page were removed, and two profile questions were improved, by hand in Google Forms. The script was not changed; the differences are listed in `survey/README.md`. Pilot answers are kept in the data.
 
-**28-30 November 2026: the survey is closed and the data are cleaned.** 53 answers were collected (15 to 28 November); after removing one double submission, **52 respondents** are analysed. The cleaning is described under "Data and cleaning"; the R analysis is next.
+**28-30 November 2026: the survey is closed and the data are cleaned.** 53 answers were collected (15 to 28 November); after removing one double submission, **52 respondents** are analysed. The cleaning is described under "Data and cleaning".
+
+**2-5 December 2026: the analysis is done.** `analysis/02_analysis.R` fits the models in R: multinomial logit, willingness to pay, holdout check, preference shares, mixed logit and segmentation. The main findings are under "Results"; `analysis/README.md` records every step, its results and the open points for the team, and the figures are in `analysis/figures/`.
 
 ## Research questions
 
@@ -93,6 +95,8 @@ A Monte Carlo simulation draws respondents with different part-worths, simulates
 
 ## Planned analysis
 
+All seven steps were carried out ("Results" below, details in `analysis/README.md`).
+
 1. Descriptives: who answered, how often each level was chosen, how often a free plan was chosen.
 2. Multinomial logit on Q1 to Q12, with a test for position effects and a test of price as a number against price as categories.
 3. Holdout check: predicted shares of the three Q13 plans against the shares respondents really chose.
@@ -111,7 +115,7 @@ A Monte Carlo simulation draws respondents with different part-worths, simulates
 - There is no screening: students and workers both answer. Profile questions at the end are used to compare groups: assistants used in the last month, main assistant for study or work and for everyday use, current plans (select all: only free versions, full price, student discount, free through a student offer, trial or promotion, paid by a university or employer) and which plans, past free or discounted student plans, how often free limits are hit, studying / working / both / neither, field of study, degree (Bachelor's, Master's, PhD, other), age, gender.
 - After the pilot, two profile questions were changed by hand in Google Forms: the degree years were merged into one option per degree, and the current plan question became a select-all question, because a single answer could not record a free student plan or two plans of different kinds. Answers given before the change are recoded by rules applied to everyone, never by editing single answers (`survey/README.md`).
 
-**Data format.** One row per option shown: `resp.id, ques, alt, assistant, price, usage, extras, price.num, choice`. `make_long_data()` in script 03 builds it from a table of chosen options (`Q1 ... Q12`): this is `data/clean/choices.csv` (see below). `Q13` is kept apart for the holdout check.
+**Data format.** One row per option shown: `resp.id, ques, alt, assistant, price, usage, extras, price.num, choice`. Step 1 of `analysis/02_analysis.R` builds it from the chosen options in `data/clean/choices.csv` (`Q1 ... Q12`) and the design, and saves it as `data/clean/cbc_long.csv`. `Q13` is kept apart for the holdout check.
 
 ## Data and cleaning
 
@@ -137,10 +141,26 @@ The Google Forms export is cleaned in Python (pandas) by `analysis/01_clean_data
 
 | File | Rows | What it contains |
 |---|---|---|
-| `data/clean/choices.csv` | 52, one per respondent | `resp.id` and `Q1` to `Q12`: the option chosen in each design question (1 = A, 2 = B, 3 = C). The input of `make_long_data()` for the models. |
+| `data/clean/choices.csv` | 52, one per respondent | `resp.id` and `Q1` to `Q12`: the option chosen in each design question (1 = A, 2 = B, 3 = C). The input of step 1 of `analysis/02_analysis.R`. |
 | `data/clean/respondents_clean.csv` | 52, one per respondent | Everything: `resp.id`; `Q1` to `Q13` (1/2/3, Q13 is the holdout); the profile answers with short names (`used_last_month`, `main_study_work`, `main_everyday`, `plan_now`, `plan_which`, `past_student_plan`, `hit_limit`, `status`, `field`, `degree`, `age`, `gender`); and the columns built in steps 8 to 10: `plan_free_only`, `plan_full_price`, `plan_student_discount`, `plan_free_offer`, `plan_employer`, `used_chatgpt`, `used_gemini`, `used_claude`, `has_plan`, `student`. Used for the holdout check, the descriptives and the comparisons between groups. |
 
 **The sample.** 52 respondents: 35 students (29 studying, 6 also working), 14 working, 3 neither; 33 men and 19 women; age 20 to 35 (mean 24.6). 42 have some AI plan and 10 use free versions only.
+
+## Results
+
+Full results, tests and caveats: `analysis/README.md`. Reference plan: ChatGPT, free, 1x usage, nothing extra. Euro values are willingness to pay per month from the multinomial logit with price as a number, with 95% intervals.
+
+**The model.** No position effect (p = 0.11) and a straight-line price effect is enough (p = 0.16), so the main model is a multinomial logit without intercepts. McFadden R2 = 0.24. **Holdout check:** for Q13, which was not used to fit the model, predicted and actual shares differ by 5.2 percentage points on average (predicted 6% / 66% / 28%, chosen 8% / 58% / 35%; p = 0.48).
+
+**1. Price and free.** Price is by far the strongest attribute: utility drops by about 0.16 to 0.18 per euro, almost the same from free to EUR 7.99 as from EUR 7.99 to EUR 20.99, so there is no sign that "free" is valued as special. A third of all answers chose a free plan. In a market like today's (three free tiers, a low-cost plan, three regular plans), about three quarters would stay free (71% in the mixed logit); the low-cost plan (EUR 7.99, 4x usage) is the most attractive paid plan, with 12.8%.
+
+**2. What features are worth.** 10x usage: EUR 8.56 (7.19 to 9.96); 4x usage: EUR 4.77 (3.39 to 6.15); cloud storage + streaming: EUR 4.25 (2.82 to 5.66); cloud storage alone: EUR 0.87, not different from zero. Usage is what people pay for.
+
+**3. Brand.** Claude > ChatGPT > Gemini, but the differences are small next to usage: Claude is worth about EUR 2.34 a month more than Gemini (p < 0.001). In the multinomial logit neither differs significantly from ChatGPT; in the mixed logit Claude does (p = 0.010).
+
+**4. The streaming bundle.** Adding streaming to cloud storage is worth **EUR 3.38 (1.71 to 4.97)**, about half of the EUR 7.50 Google charges; none of 10,000 simulation draws reaches EUR 7.50. Still, among the EUR 20.99 plans Google's bundle has the highest share (5.3%; 7.9% in the mixed logit), because streaming more than makes up for the weaker brand; without streaming its share would halve, and at EUR 7.99 it would rise to about 30%.
+
+**5. Differences between people.** Preferences differ significantly (mixed logit, p < 0.001), most of all on price and brand; almost everyone values more usage and streaming positively. Recent users of Claude or Gemini value that brand more. **Students are less price-sensitive than non-students** (p = 0.042): in the sample they hit free usage limits more often and more often pay for a plan themselves, while non-students more often have a plan paid by their employer. Having a plan makes no significant difference (only 10 respondents use free versions only). Clustering the individual part-worths gives no strong segment structure (silhouette width 0.16); the two-segment solution separates **usage seekers** (26, mostly students; 10x usage worth about EUR 11.67) from **price-sensitive** respondents (26, most non-students; about EUR 4.60). The streaming bundle is worth less than EUR 7.50 in both.
 
 ## Limitations
 
@@ -151,6 +171,10 @@ The Google Forms export is cleaned in Python (pandas) by `analysis/01_clean_data
 - **Main effects only.** Interactions, such as streaming being worth more with one assistant, are not estimated.
 - **Brand mixes several things**: perceived quality, familiarity and the name itself.
 - **Profile answers were sometimes inconsistent**, for example "I only use free versions" together with a paid plan; they were resolved with one rule for everyone (has-a-plan rule), but the kind of plan is unknown for 4 people.
+- **The mixed logit with correlated part-worths** (44 parameters from 52 respondents) was not stable across simulation draws; the uncorrelated model is used, and only correlations between levels of the same attribute are reported.
+- **Normal distributions for the part-worths** put about 8% of respondents at a positive part-worth for EUR 7.99 against free, an artifact of the normal shape.
+- **Preference shares** from the multinomial logit overstate similar alternatives such as the three free tiers (independence of irrelevant alternatives), and the bootstrap intervals, which resample choice tasks rather than respondents, are probably somewhat too narrow.
+- **Segments are weak** (silhouette width 0.16) and groups are small; group and segment comparisons are indicative.
 - **Usage is a label.** "4x the free version" means different things to different people; we measure the value of the label firms actually use.
 
 ## Repository
@@ -160,8 +184,8 @@ The Google Forms export is cleaned in Python (pandas) by `analysis/01_clean_data
 | `design_price_level/` | **The final design**: scripts and results |
 | `survey/` | The Google Form: question images, the Apps Script that builds the form, the pilot, and the changes made by hand after it |
 | `data/raw/` | The Google Forms export, unchanged |
-| `data/clean/` | The cleaned data: `choices.csv` and `respondents_clean.csv` |
-| `analysis/` | `01_clean_data.py` (data cleaning); the R analysis will be added here |
+| `data/clean/` | The cleaned data: `choices.csv`, `respondents_clean.csv` and `cbc_long.csv` (long format for the models) |
+| `analysis/` | `01_clean_data.py` (data cleaning), `02_analysis.R` (the models), `README.md` (every step and its results), `figures/` |
 | `archive/` | Designs we considered and did not field (see `archive/README.md`) |
 | `install_packages.R` | Installs the R packages (run once) |
 | `references/sources.md` | Price sources and literature |
@@ -177,7 +201,9 @@ Scripts in `design_price_level/`:
 | `03_sample_size_simulation.R` | Monte Carlo simulation of precision and power for 40 to 100 respondents | 10-20 min |
 | `04_print_questionnaire.R` | Prints the 12 questions in readable form | seconds |
 
-To reproduce: run `install_packages.R`, set the working directory to `design_price_level/`, then run scripts 01 to 04 in order. Seeds are fixed; every output was reproduced exactly from a clean copy on 13 November 2026 with R 4.3.3, support.CEs 0.7.0, idefix 1.1.0 and mlogit 2.0.0.
+To reproduce the analysis: run `python analysis/01_clean_data.py`, then `analysis/02_analysis.R` with the repository root as working directory (packages `mlogit`, `MASS`, `parallel`, `cluster`; see `analysis/README.md`).
+
+To reproduce the design: run `install_packages.R`, set the working directory to `design_price_level/`, then run scripts 01 to 04 in order. Seeds are fixed; every output was reproduced exactly from a clean copy on 13 November 2026 with R 4.3.3, support.CEs 0.7.0, idefix 1.1.0 and mlogit 2.0.0.
 
 ## References
 
