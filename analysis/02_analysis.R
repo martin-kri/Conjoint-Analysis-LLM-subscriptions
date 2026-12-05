@@ -129,6 +129,12 @@ m2.g <- mlogit(choice ~ assistant + price + usage + extras | -1,
                data = dfidx(cbc.g, idx = list(c("ques", "resp.id"), "alt")))
 summary(m2.g)$CoefTable[c("assistantChatGPT", "assistantClaude"), ]
 
+# (c) Pilot check: refit m2 without the 7 pilot respondents
+m2.nopilot <- mlogit(choice ~ assistant + price + usage + extras | -1,
+                     data = dfidx(subset(cbc, resp.id > 7), idx = list(c("ques", "resp.id"), "alt")))
+round(cbind(all = coef(m2), without.pilot = coef(m2.nopilot),
+            p.all = summary(m2)$CoefTable[, 4], p.without = summary(m2.nopilot)$CoefTable[, 4]), 3)
+
 # ---- Step 4: willingness to pay (from m3, price as a number) --------
 
 library(MASS)
@@ -153,6 +159,13 @@ mean(stream >= 7.50)    # share of draws in which streaming is worth EUR 7.50 or
 slope.paid <- (coef(m2)["price20.99"] - coef(m2)["price7.99"]) / (20.99 - 7.99)
 round(coef(m2)[c("assistantGemini", "assistantClaude", "usage4x", "usage10x",
                  "extrasCloudStorage", "extrasStorageStreaming")] / -slope.paid, 2)
+
+# (a) Euro values with 95% intervals: Claude vs Gemini, and going from 4x to 10x usage
+cg <- -(draws[, "assistantClaude"] - draws[, "assistantGemini"]) / draws[, "price.num"]
+uu <- -(draws[, "usage10x"] - draws[, "usage4x"]) / draws[, "price.num"]
+round(rbind(
+  claude.vs.gemini = c(-(b["assistantClaude"] - b["assistantGemini"]) / b["price.num"], quantile(cg, c(.025, .975))),
+  usage.4x.to.10x  = c(-(b["usage10x"] - b["usage4x"]) / b["price.num"],               quantile(uu, c(.025, .975)))), 2)
 
 # ---- Step 5: holdout check (Q13, not used to fit the model) ---------
 
@@ -189,6 +202,11 @@ round(100 * mean(abs(pred.m2[, 1] - actual)), 1)
 
 # Goodness-of-fit test: are the observed counts compatible with the predicted shares?
 chisq.test(table(factor(resp$Q13, levels = 1:3)), p = pred.m2[, 1], simulate.p.value = TRUE, B = 10000)
+
+# (b) Margin of error of the observed Q13 shares (exact 95% intervals, n = 52)
+q13 <- table(factor(resp$Q13, levels = 1:3))
+round(t(sapply(q13, function(x) binom.test(x, 52)$conf.int)), 3)
+
 
 # ---- Step 6: preference shares in a market scenario -----------------
 

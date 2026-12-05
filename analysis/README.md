@@ -84,6 +84,21 @@ m3: price = -0.1648 per euro (SE 0.0120); the other part-worths are almost the s
 
 **Brands.** With Gemini as the reference (same model): **Claude vs Gemini +0.391, p < 0.001**; ChatGPT vs Gemini +0.217, p = 0.088. Ranking Claude > ChatGPT > Gemini, but only the gap between Claude and Gemini is clear.
 
+**Without the pilot.** The 7 pilot respondents (`resp.id` 1 to 7, the first rows of the export, 15 to 17 November) answered the same 13 choice questions as everyone else. Re-estimating m2 without them:
+
+| Part-worth | All 52 | Without pilot (45) | p, all | p, without pilot |
+|---|---|---|---|---|
+| Gemini (vs ChatGPT) | -0.217 | -0.155 | 0.088 | 0.263 |
+| Claude (vs ChatGPT) | +0.174 | +0.221 | 0.102 | 0.058 |
+| EUR 7.99 (vs free) | -1.459 | -1.498 | < 0.001 | < 0.001 |
+| EUR 20.99 (vs free) | -3.478 | -3.653 | < 0.001 | < 0.001 |
+| 4x usage (vs 1x) | +0.794 | +0.818 | < 0.001 | < 0.001 |
+| 10x usage (vs 1x) | +1.447 | +1.399 | < 0.001 | < 0.001 |
+| Cloud storage (vs nothing) | +0.133 | +0.142 | 0.216 | 0.221 |
+| Storage + streaming (vs nothing) | +0.705 | +0.688 | < 0.001 | < 0.001 |
+
+All part-worths keep their sign and their significance at the 5% level; the brand estimates move most, as expected for the least precise ones. Keeping the pilot answers does not change the conclusions.
+
 **Findings.**
 
 - Price matters most, then usage, then the streaming bundle. Cloud storage alone adds nothing measurable; the value of the bundle comes from streaming.
@@ -102,11 +117,19 @@ m3: price = -0.1648 per euro (SE 0.0120); the other part-worths are almost the s
 | Claude (vs ChatGPT) | 1.06 | -0.19 to 2.36 |
 | Gemini (vs ChatGPT) | -1.28 | -2.83 to 0.23 |
 
+Differences between two levels (same draws):
+
+| Difference | WTP (EUR/month) | 95% interval |
+|---|---|---|
+| 10x instead of 4x usage | 3.79 | 2.30 to 5.25 |
+| Storage + streaming instead of storage only | 3.38 | 1.71 to 4.97 |
+| Claude instead of Gemini | 2.34 | 0.95 to 3.77 |
+
 **Findings.**
 
-- **Usage is what people pay for:** 10x usage is worth about EUR 8.56 a month, more than a low-cost plan (about EUR 8) but far below a regular plan (EUR 20.99). From 4x to 10x adds about EUR 3.80.
+- **Usage is what people pay for:** 10x usage is worth about EUR 8.56 a month, more than a low-cost plan (about EUR 8) but far below a regular plan (EUR 20.99). From 4x to 10x adds EUR 3.79 (2.30 to 5.25): usage still pays off at the top, but each step is worth less.
 - **Streaming bundle vs Google's EUR 7.50:** adding streaming to cloud storage is worth **EUR 3.38 (95% interval 1.71 to 4.97)**; in none of the 10,000 draws does it reach EUR 7.50. In this sample, the EUR 7.50 Google charges students to add YouTube Premium is about twice what the bundle is worth to them.
-- Claude's premium over Gemini is about EUR 2.34 a month; small next to usage.
+- Claude's premium over Gemini is EUR 2.34 a month (0.95 to 3.77); clearly above zero, but small next to usage.
 - **Robustness (README fallback):** using only the price step EUR 7.99 to EUR 20.99, the values are 5% to 9% higher (10x usage 9.32, streaming 4.54, Claude 1.12, Gemini -1.40); all conclusions stay the same.
 
 ## Step 5: holdout check
@@ -120,6 +143,8 @@ m3: price = -0.1648 per euro (SE 0.0120); the other part-worths are almost the s
 | C: ChatGPT, EUR 7.99, 4x, nothing extra | 28.3% | 31.1% | 34.6% (18) |
 
 Mean absolute error 5.2 percentage points. Goodness-of-fit test of the observed counts against the predicted shares: chi2 = 1.42, simulated p = 0.48 (simulated because option A has only about 3 expected choices).
+
+With 52 respondents the observed shares are themselves uncertain. Exact 95% intervals (`binom.test`): A 2.1% to 18.5%, B 43.2% to 71.3%, C 22.0% to 49.1%. All predicted shares (m2 and m3) lie inside these intervals. The check can expose a clearly wrong model, but not small errors.
 
 **Findings.** The model predicts choices it never saw: the order is right and the shares are close. It slightly overpredicts the free plan and underpredicts the low-cost plan: respondents were a bit more willing to pay EUR 7.99 for 4x usage than the model expects.
 
