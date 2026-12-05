@@ -52,7 +52,7 @@ write.csv(cbc, "data/clean/cbc_long.csv", row.names = FALSE)
 
 summary(cbc)
 
-# How often each level was chosen (as in the course script)
+# How often each level was chosen
 xtabs(choice ~ assistant, data = cbc)
 xtabs(choice ~ price,     data = cbc)
 xtabs(choice ~ usage,     data = cbc)
@@ -92,7 +92,7 @@ table(resp$hit_limit)
 if (is.null(cbc$qnum)) cbc$qnum <- cbc$ques       # question number in the survey (1..12), set once
 cbc$ques <- (cbc$resp.id - 1) * 12 + cbc$qnum     # unique id per choice task (1..624)
 
-# Data in the format mlogit needs (as in the course script)
+# Data in the format mlogit needs
 cbc.mlogit <- dfidx(cbc, idx = list(c("ques", "resp.id"), "alt"))
 
 length(unique(cbc$ques))   # should be 624 (= 52 x 12)
@@ -156,7 +156,7 @@ round(coef(m2)[c("assistantGemini", "assistantClaude", "usage4x", "usage10x",
 
 # ---- Step 5: holdout check (Q13, not used to fit the model) ---------
 
-# predict.mnl from the course script
+# predict.mnl: preference shares from an MNL (adapted from Chapman & Feit 2019)
 predict.mnl <- function(model, data) {
   data.model <- model.matrix(update(model$formula, 0 ~ .), data = data)[,-1]
   logitUtility <- data.model %*% model$coef
@@ -214,14 +214,14 @@ rownames(market) <- c("Gemini Pro + streaming", "ChatGPT Plus", "Claude Pro",
 # Point predictions
 round(predict.mnl(m2, market)[, 1], 3)
 
-# Bootstrap 95% intervals (lecturer's function; takes a minute or two)
+# Bootstrap 95% intervals (BootCI.predict.mnl.R, from the course material; takes a minute or two)
 library(parallel)
 source("analysis/BootCI.predict.mnl.R")
 shares.ci <- BootCI.predict.mnl(m2, market, nsim = 500, conflevel = 0.95)
 shares.ci[, 1:3] <- round(shares.ci[, 1:3], 3)
 shares.ci
 
-# Sensitivity chart (course function): change one attribute of the target at a time
+# Sensitivity chart (adapted from Chapman & Feit 2019): change one attribute of the target at a time
 sensitivity.mnl <- function(model, attrib, base.data, competitor.data) {
   data <- rbind(base.data, competitor.data)
   base.share <- predict.mnl(model, data)[1, 1]
@@ -252,7 +252,7 @@ dev.off()
 
 # ---- Step 7: mixed MNL ----------------------------------------------
 
-# All coefficients random and normally distributed (as in the course script)
+# All coefficients random and normally distributed
 m2.rpar <- rep("n", length = length(m2$coef))
 names(m2.rpar) <- names(m2$coef)
 m2.rpar
@@ -269,7 +269,7 @@ lrtest(m2, m2.mixed)
 plot(m2.mixed)
 
 
-# Correlated random coefficients (as in the course script)
+# Correlated random coefficients
 m2.mixed2 <- update(m2.mixed, correlation = TRUE)
 summary(m2.mixed2)
 lrtest(m2.mixed, m2.mixed2)
@@ -298,7 +298,7 @@ dev.off()
 
 mixed <- m2.mixed.b    # main mixed model: uncorrelated, 200 Halton draws
 
-# predict.mixed.mnl from the course script; for an uncorrelated model the
+# predict.mixed.mnl (adapted from Chapman & Feit 2019); for an uncorrelated model the
 # covariance matrix of the part-worths is diagonal (squared standard deviations)
 predict.mixed.mnl <- function(model, data, nresp = 1000) {
   data.model <- model.matrix(update(model$formula, 0 ~ .), data = data)[,-1]
@@ -361,7 +361,7 @@ pw.vars <- c("assistantGemini", "assistantClaude", "price7.99", "price20.99",
              "usage4x", "usage10x", "extrasCloudStorage", "extrasStorageStreaming")
 data_for_clustering <- PW.ind[, pw.vars]
 
-# Evaluate 2 to 8 clusters by the average silhouette width (as in the course script)
+# Evaluate 2 to 8 clusters by the average silhouette width
 evaluation_vector <- NULL
 for (num_clusters in 2:8) {
   try_clustering <- pam(data_for_clustering, k = num_clusters,
