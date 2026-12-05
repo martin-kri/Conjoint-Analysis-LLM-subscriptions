@@ -2,7 +2,7 @@
 
 This folder holds the analysis of the survey: `01_clean_data.py` (data cleaning, see the main README, "Data and cleaning") and `02_analysis.R` (the models). This file records what each step of `02_analysis.R` does, why, and what came out, as the basis for the Results and Interpretation sections of the report.
 
-**How to run.** Open the repository as an RStudio project (the working directory must be the repository root) and run `analysis/02_analysis.R` from the top. It needs the packages `mlogit`, `MASS`, `parallel` and `cluster`, and the course function `BootCI.predict.mnl.R` saved in `analysis/`. The models follow the course script `Choice_Based_Conjoint_MNL_model.R`. Results below are from R 4.5.1 and mlogit (built under R 4.5.3).
+**How to run.** Open the repository as an RStudio project (the working directory must be the repository root) and run `analysis/02_analysis.R` from the top. It needs the packages `mlogit`, `MASS`, `parallel` and `cluster`, and `BootCI.predict.mnl.R` (bootstrap intervals for preference shares) saved in `analysis/`. The functions `predict.mnl`, `sensitivity.mnl` and `predict.mixed.mnl` are adapted from Chapman & Feit (2019); `BootCI.predict.mnl.R` comes from the material of the course this project was made for. Results below are from R 4.5.1 and mlogit (built under R 4.5.3).
 
 **Figures** are saved to `analysis/figures/`: sensitivity chart (step 6), heterogeneity of the part-worths (step 7), EUR 20.99 part-worth by plan (step 8b), silhouette width by number of clusters and silhouette plot of the 2 segments (step 9).
 
@@ -30,7 +30,7 @@ Reference plan throughout: **ChatGPT, free (EUR 0), 1x usage, nothing extra**. A
 
 ## Step 2: descriptives
 
-**What.** How often each level was chosen (`xtabs`, as in the lab) and, because the design does not show every level equally often (EUR 7.99 appears 936 times, EUR 20.99 572 times), the share chosen *when shown*. Then who answered.
+**What.** How often each level was chosen (`xtabs`) and, because the design does not show every level equally often (EUR 7.99 appears 936 times, EUR 20.99 572 times), the share chosen *when shown*. Then who answered.
 
 **Choices** (share chosen when shown):
 
@@ -54,7 +54,7 @@ Reference plan throughout: **ChatGPT, free (EUR 0), 1x usage, nothing extra**. A
 
 **Data for the models.** `dfidx` needs a unique id for every choice task, so `ques` is renumbered 1 to 624 (respondent x question); the question number in the survey is kept in `qnum`.
 
-**What.** Three models, as in the lab:
+**What.** Three models:
 
 - **m1** with intercepts (constants for positions B and C);
 - **m2** without intercepts (`| -1`), price as three categories;
@@ -91,7 +91,7 @@ m3: price = -0.1648 per euro (SE 0.0120); the other part-worths are almost the s
 
 ## Step 4: willingness to pay
 
-**What.** WTP = -(part-worth of the level) / (price coefficient), from m3, in EUR per month compared with the reference level. (The lab formula leaves out the minus sign; with it, a positive value means people would pay that much more.) 95% intervals by drawing 10,000 coefficient sets from the estimated distribution of the m3 coefficients (Krinsky-Robb, `mvrnorm`).
+**What.** WTP = -(part-worth of the level) / (price coefficient), from m3, in EUR per month compared with the reference level. (A positive value means people would pay that much more per month for the level; a negative value, that the level would have to be that much cheaper.) 95% intervals by drawing 10,000 coefficient sets from the estimated distribution of the m3 coefficients (Krinsky-Robb, `mvrnorm`).
 
 | Level (vs reference) | WTP (EUR/month) | 95% interval |
 |---|---|---|
@@ -111,7 +111,7 @@ m3: price = -0.1648 per euro (SE 0.0120); the other part-worths are almost the s
 
 ## Step 5: holdout check
 
-**What.** Q13 was answered by everyone but not used to fit the model. `predict.mnl` (course function) predicts the shares of its three plans; we compare them with the shares actually chosen.
+**What.** Q13 was answered by everyone but not used to fit the model. `predict.mnl` predicts the shares of its three plans; we compare them with the shares actually chosen.
 
 | Q13 option | Predicted (m2) | Predicted (m3) | Actually chosen |
 |---|---|---|---|
@@ -125,7 +125,7 @@ Mean absolute error 5.2 percentage points. Goodness-of-fit test of the observed 
 
 ## Step 6: preference shares and sensitivity
 
-**What.** A market like today's: three free tiers, a low-cost plan and three regular plans, one of them Google's bundle with streaming. Shares with `predict.mnl` (m2), 95% intervals with the course function `BootCI.predict.mnl` (500 bootstrap samples). Sensitivity chart (`sensitivity.mnl`) for the bundle as the target product.
+**What.** A market like today's: three free tiers, a low-cost plan and three regular plans, one of them Google's bundle with streaming. Shares with `predict.mnl` (m2), 95% intervals with `BootCI.predict.mnl` (500 bootstrap samples). Sensitivity chart (`sensitivity.mnl`) for the bundle as the target product.
 
 | Plan | Share | 95% interval |
 |---|---|---|
@@ -145,7 +145,7 @@ Mean absolute error 5.2 percentage points. Goodness-of-fit test of the observed 
 - Among the regular plans, Google's bundle leads although Gemini is the least preferred brand: streaming more than makes up for the brand.
 - Price is the strongest lever for the bundle; dropping streaming would halve its share.
 
-**Caveats.** The MNL assumes independence of irrelevant alternatives (IIA): three nearly identical free plans each take a full share, so the total for free is probably overstated (step 8 compares with the mixed model). The course bootstrap resamples choice tasks, not respondents; because each person's 12 answers are related, the intervals are probably somewhat too narrow. The bootstrap runs in parallel, so the intervals change slightly from run to run.
+**Caveats.** The MNL assumes independence of irrelevant alternatives (IIA): three nearly identical free plans each take a full share, so the total for free is probably overstated (step 8 compares with the mixed model). The bootstrap resamples choice tasks, not respondents; because each person's 12 answers are related, the intervals are probably somewhat too narrow. The bootstrap runs in parallel, so the intervals change slightly from run to run.
 
 ## Step 7: mixed MNL, how much do people differ?
 
@@ -160,7 +160,7 @@ Mean absolute error 5.2 percentage points. Goodness-of-fit test of the observed 
 
 - The **uncorrelated model is stable**: means change little (Claude 0.40 to 0.43, EUR 20.99 -5.98 to -6.09, streaming 1.08 to 1.10).
 - The **correlated model is not**: Gemini moves from +0.05 to -0.56, 4x usage from 1.59 to 2.73, and several correlations change sign (Gemini with streaming +0.67 to -0.25). With 44 parameters from 52 respondents it is too rich for stable estimates.
-- Only three correlations are similar in both versions: EUR 7.99 with EUR 20.99 (0.89 / 0.93), 4x with 10x usage (0.89 / 0.84), storage with storage + streaming (0.68 / 0.71): the "same attribute" correlations the course slides describe as usual.
+- Only three correlations are similar in both versions: EUR 7.99 with EUR 20.99 (0.89 / 0.93), 4x with 10x usage (0.89 / 0.84), storage with storage + streaming (0.68 / 0.71): correlations between levels of the same attribute, which are usual in choice models.
 
 **Decision.** The main mixed model is **`m2.mixed.b`: uncorrelated, 200 Halton draws**. From the correlated model only the three stable within-attribute correlations are reported.
 
@@ -251,13 +251,13 @@ Students in the sample run into the limits of free versions much more often and 
 
 **Question.** Are there groups of respondents with similar preferences, and who is in them?
 
-**What.** PAM clustering (partitioning around medoids) with the average silhouette width to choose the number of clusters (Rousseeuw 1987), as in the course segmentation script. Unlike the course example, which clusters customers on demographics, we cluster on **preferences**: each respondent's 8 individual part-worths from step 8b. The profile variables are not used to form the segments; they are used afterwards to describe them.
+**What.** PAM clustering (partitioning around medoids) with the average silhouette width to choose the number of clusters (Rousseeuw 1987). We cluster on **preferences**: each respondent's 8 individual part-worths from step 8b. The profile variables are not used to form the segments; they are used afterwards to describe them.
 
 How the segments are formed:
 
 1. Each respondent is described by 8 numbers, their part-worths.
 2. The 8 part-worths are standardized (`stand = TRUE`), so that EUR 20.99 (range about -10 to 0) does not dominate just because its numbers are larger.
-3. The distance between two respondents is the Euclidean distance between their standardized part-worths (the course script uses Manhattan distance because its variables are mostly 0/1 dummies; ours are continuous).
+3. The distance between two respondents is the Euclidean distance between their standardized part-worths (suitable for continuous variables).
 4. PAM chooses k real respondents as group centres (medoids) so that the total distance of everyone to their nearest medoid is as small as possible, and assigns everyone to the nearest medoid.
 
 2 to 8 clusters were evaluated (more would mean groups of a handful of people).
@@ -310,22 +310,11 @@ The segments differ significantly on EUR 7.99, EUR 20.99 and 10x usage (t-tests,
 
 ## References
 
+- Chapman, C., & Feit, E. M. (2019). *R for Marketing Research and Analytics* (2nd ed.). Springer.
 - Krinsky, I., & Robb, A. L. (1986). On approximating the statistical properties of elasticities. *The Review of Economics and Statistics*, 68(4), 715-719.
 - Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. *Journal of Computational and Applied Mathematics*, 20, 53-65.
 - Shampanier, K., Mazar, N., & Ariely, D. (2007). Zero as a special price: The true value of free products. *Marketing Science*, 26(6), 742-757.
 
 ## Open points for the team
 
-**Mentions of the course material in the step texts.** The "How to run" paragraph already says the models follow the course script `Choice_Based_Conjoint_MNL_model.R`. The step texts mention the course seven more times:
-
-1. Step 2: "(`xtabs`, as in the lab)"
-2. Step 3: "Three models, as in the lab"
-3. Step 4: "(The lab formula leaves out the minus sign; ...)"
-4. Step 5: "`predict.mnl` (course function)"
-5. Step 6: "with the course function `BootCI.predict.mnl`"
-6. Step 6, caveats: "The course bootstrap resamples choice tasks ..."
-7. Step 7: "the correlations the course slides describe as usual"
-
-To decide together. Suggestion: keep only number 3, because it explains why our willingness-to-pay values have the opposite sign to the lab formula, which a reader who knows the course would otherwise question; remove the others (in 4 to 6 only the word "course" goes, the function names stay).
-
-**Number of segments (step 9).** Average silhouette width for 2 to 8 clusters: 0.160 (2), 0.115 (3), 0.139 (4), 0.172 (5), 0.158 (6), 0.180 (7), 0.222 (8); smallest cluster 26, 11, 9, 7, 5, 3, 2 respondents. All are far below the 0.5 rule of thumb: there is no strong segment structure. 7 and 8 clusters have the highest widths, but only because of clusters of 2 to 3 people, which inflate the average (Rousseeuw 1987 warns about this; the course example also drops very small clusters). 5 clusters (0.17, smallest 7) is too fine for 52 respondents. For now we use **2 segments** (0.16, 26 and 26): the only usable solution with both groups large enough to describe, presented as two tendencies rather than sharply separated groups. To decide together: 2 segments, 5 segments, or report only that there is no clear segment structure.
+**Number of segments (step 9).** Average silhouette width for 2 to 8 clusters: 0.160 (2), 0.115 (3), 0.139 (4), 0.172 (5), 0.158 (6), 0.180 (7), 0.222 (8); smallest cluster 26, 11, 9, 7, 5, 3, 2 respondents. All are far below the 0.5 rule of thumb: there is no strong segment structure. 7 and 8 clusters have the highest widths, but only because of clusters of 2 to 3 people, which inflate the average (Rousseeuw 1987 warns about this). 5 clusters (0.17, smallest 7) is too fine for 52 respondents. For now we use **2 segments** (0.16, 26 and 26): the only usable solution with both groups large enough to describe, presented as two tendencies rather than sharply separated groups. To decide together: 2 segments, 5 segments, or report only that there is no clear segment structure.
