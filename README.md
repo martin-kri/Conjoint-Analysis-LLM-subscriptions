@@ -150,13 +150,13 @@ The Google Forms export is cleaned in Python (pandas) by `analysis/01_clean_data
 
 Full results, tests and caveats: `analysis/README.md`. Reference plan: ChatGPT, free, 1x usage, nothing extra. Euro values are willingness to pay per month from the multinomial logit with price as a number, with 95% intervals.
 
-**The model.** No position effect (p = 0.11) and a straight-line price effect is enough (p = 0.16), so the main model is a multinomial logit without intercepts. McFadden R2 = 0.24. **Holdout check:** for Q13, which was not used to fit the model, predicted and actual shares differ by 5.2 percentage points on average (predicted 6% / 66% / 28%, chosen 8% / 58% / 35%; p = 0.48).
+**The model.** No position effect (p = 0.11) and a straight-line price effect is enough (p = 0.16), so the main model is a multinomial logit without intercepts. McFadden R2 = 0.24. Leaving out the 7 pilot respondents changes no sign or significance. **Holdout check:** for Q13, which was not used to fit the model, predicted and actual shares differ by 5.2 percentage points on average (predicted 6% / 66% / 28%, chosen 8% / 58% / 35%; p = 0.48).
 
 **1. Price and free.** Price is by far the strongest attribute: utility drops by about 0.16 to 0.18 per euro, almost the same from free to EUR 7.99 as from EUR 7.99 to EUR 20.99, so there is no sign that "free" is valued as special. A third of all answers chose a free plan. In a market like today's (three free tiers, a low-cost plan, three regular plans), about three quarters would stay free (71% in the mixed logit); the low-cost plan (EUR 7.99, 4x usage) is the most attractive paid plan, with 12.8%.
 
 **2. What features are worth.** 10x usage: EUR 8.56 (7.19 to 9.96); 4x usage: EUR 4.77 (3.39 to 6.15); cloud storage + streaming: EUR 4.25 (2.82 to 5.66); cloud storage alone: EUR 0.87, not different from zero. Usage is what people pay for.
 
-**3. Brand.** Claude > ChatGPT > Gemini, but the differences are small next to usage: Claude is worth about EUR 2.34 a month more than Gemini (p < 0.001). In the multinomial logit neither differs significantly from ChatGPT; in the mixed logit Claude does (p = 0.010).
+**3. Brand.** Claude > ChatGPT > Gemini, but the differences are small next to usage: Claude is worth about EUR 2.34 a month more than Gemini (95% interval 0.95 to 3.77; p < 0.001). In the multinomial logit neither differs significantly from ChatGPT; in the mixed logit Claude does (p = 0.010).
 
 **4. The streaming bundle.** Adding streaming to cloud storage is worth **EUR 3.38 (1.71 to 4.97)**, about half of the EUR 7.50 Google charges; none of 10,000 simulation draws reaches EUR 7.50. Still, among the EUR 20.99 plans Google's bundle has the highest share (5.3%; 7.9% in the mixed logit), because streaming more than makes up for the weaker brand; without streaming its share would halve, and at EUR 7.99 it would rise to about 30%.
 
