@@ -260,11 +260,30 @@ tradeoff <- sensitivity.mnl(m2, lv.sens, market[1, ], market[-1, ])
 tradeoff$share <- round(tradeoff$share, 3); tradeoff$increase <- round(tradeoff$increase, 3)
 tradeoff
 
-png("analysis/figures/sensitivity_gemini_bundle.png", width = 900, height = 600, res = 120)
-par(mar = c(9, 4, 2, 1))
-barplot(tradeoff$increase, names.arg = tradeoff$level, las = 2,
-        ylab = "Change in preference share", main = "Sensitivity: Gemini Pro + streaming")
-abline(h = 0); grid(nx = NA, ny = NULL)
+# Readable labels; the bundle's own levels are marked "(current)"
+lab <- c(ChatGPT = "ChatGPT", Gemini = "Gemini", Claude = "Claude",
+         "7.99" = "EUR 7.99", "20.99" = "EUR 20.99",
+         "1x" = "1x\nusage", "4x" = "4x\nusage", "10x" = "10x\nusage",
+         NoExtras = "Nothing\nextra", CloudStorage = "Cloud\nstorage",
+         StorageStreaming = "Storage +\nstreaming")
+current <- tradeoff$level %in% sapply(market[1, ], as.character)
+nm  <- ifelse(current, paste0(lab[as.character(tradeoff$level)], "\n(current)"),
+              lab[as.character(tradeoff$level)])
+grp <- rep(names(lv.sens), lengths(lv.sens))                       # attribute of each bar
+gap <- c(0.3, ifelse(grp[-1] != grp[-length(grp)], 1.2, 0.3))       # wider gap between attributes
+y   <- 100 * tradeoff$increase                                      # percentage points
+
+png("analysis/figures/sensitivity_gemini_bundle.png", width = 1200, height = 650, res = 120)
+par(mar = c(6.5, 5, 3, 1))
+mid <- barplot(y, space = gap, ylim = c(-7, 28), col = "grey60", border = NA, las = 1,
+               ylab = "Change in share (percentage points)")
+abline(h = 0)
+axis(1, at = mid, labels = nm, tick = FALSE, line = -0.5, padj = 1, cex.axis = 0.8)
+points(mid[current], rep(0, sum(current)), pch = 18, cex = 1.4)     # mark the current levels
+text(mid, y, labels = ifelse(current, "0", sprintf("%+.1f", y)),
+     pos = ifelse(y >= 0, 3, 1), cex = 0.8)
+centers <- tapply(mid, factor(grp, levels = unique(grp)), mean)
+mtext(c("Assistant", "Price", "Usage", "Extras"), side = 3, at = centers, line = 0.8, font = 2)
 dev.off()
 
 
