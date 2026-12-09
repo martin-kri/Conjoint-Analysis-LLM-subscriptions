@@ -129,6 +129,24 @@ m2.g <- mlogit(choice ~ assistant + price + usage + extras | -1,
                data = dfidx(cbc.g, idx = list(c("ques", "resp.id"), "alt")))
 summary(m2.g)$CoefTable[c("assistantChatGPT", "assistantClaude"), ]
 
+# Why is Claude's raw share (44.6%) so much larger than its part-worth?
+# Expected share chosen per assistant over the 12 questions, from m2, with the
+# estimated brand part-worths and with both brand part-worths set to zero
+d12 <- design
+d12$assistant <- factor(d12$assistant, levels = levels(cbc$assistant))
+d12$price     <- factor(d12$price,     levels = levels(cbc$price))
+d12$usage     <- factor(d12$usage,     levels = levels(cbc$usage))
+d12$extras    <- factor(d12$extras,    levels = levels(cbc$extras))
+X12 <- model.matrix(~ assistant + price + usage + extras, data = d12)[, -1]
+share_by_brand <- function(b) {
+  u <- X12 %*% b[colnames(X12)]
+  p <- ave(as.vector(exp(u)), d12$ques, FUN = function(z) z / sum(z))
+  round(100 * tapply(p, d12$assistant, mean), 1)
+}
+share_by_brand(coef(m2))   # reproduces the raw shares of step 2
+b.nobrand <- coef(m2); b.nobrand[c("assistantGemini", "assistantClaude")] <- 0
+share_by_brand(b.nobrand)  # same plans, no brand differences
+
 # (c) Pilot check: refit m2 without the 7 pilot respondents
 m2.nopilot <- mlogit(choice ~ assistant + price + usage + extras | -1,
                      data = dfidx(subset(cbc, resp.id > 7), idx = list(c("ques", "resp.id"), "alt")))
@@ -262,7 +280,7 @@ tradeoff
 
 # Readable labels; the bundle's own levels are marked "(current)"
 lab <- c(ChatGPT = "ChatGPT", Gemini = "Gemini", Claude = "Claude",
-         "7.99" = "EUR 7.99", "20.99" = "EUR 20.99",
+         "7.99" = "EUR\n7.99", "20.99" = "EUR\n20.99",
          "1x" = "1x\nusage", "4x" = "4x\nusage", "10x" = "10x\nusage",
          NoExtras = "Nothing\nextra", CloudStorage = "Cloud\nstorage",
          StorageStreaming = "Storage +\nstreaming")
@@ -324,11 +342,29 @@ round(cbind(uncorr.40 = coef(m2.mixed)[1:8],   uncorr.200 = coef(m2.mixed.b)[1:8
 c(uncorr.40 = logLik(m2.mixed), uncorr.200 = logLik(m2.mixed.b),
   corr.40 = logLik(m2.mixed2), corr.200 = logLik(m2.mixed2.b))
 lrtest(m2.mixed.b, m2.mixed2.b)
+lrtest(m2, m2.mixed.b)   # MNL vs the reported mixed logit (200 draws), Section 3.7.1
 round(cov2cor(cov.mlogit(m2.mixed2.b)), 2)
 summary(m2.mixed.b)
 
+# Distribution of each part-worth across respondents; shaded = share below zero
 png("analysis/figures/mixed_heterogeneity.png", width = 1200, height = 900, res = 120)
-plot(m2.mixed.b)
+nice <- c(assistantGemini = "Gemini vs ChatGPT", assistantClaude = "Claude vs ChatGPT",
+          price7.99 = "EUR 7.99 vs free", price20.99 = "EUR 20.99 vs free",
+          usage4x = "4x vs 1x usage", usage10x = "10x vs 1x usage",
+          extrasCloudStorage = "Cloud storage vs nothing",
+          extrasStorageStreaming = "Storage + streaming vs nothing")
+par(mfrow = c(3, 3), mar = c(4, 1, 3, 1))
+for (v in names(nice)) {
+  m <- coef(m2.mixed.b)[v]; s <- abs(coef(m2.mixed.b)[paste0("sd.", v)])
+  x <- seq(m - 3 * s, m + 3 * s, length.out = 300); d <- dnorm(x, m, s)
+  plot(x, d, type = "n", xlab = "Part-worth", ylab = "", yaxt = "n", bty = "l",
+       main = sprintf("%s\n%.0f%% below zero", nice[v], 100 * pnorm(0, m, s)),
+       cex.main = 1.1, font.main = 1)
+  neg <- x <= 0
+  if (any(neg)) polygon(c(x[neg], rev(x[neg])), c(d[neg], rep(0, sum(neg))),
+                        col = "lightblue", border = NA)
+  lines(x, d); abline(v = 0, lty = 3)
+}
 dev.off()
 
 # ---- Step 8a: preference shares from the mixed model ----------------

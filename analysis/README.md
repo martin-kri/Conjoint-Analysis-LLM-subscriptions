@@ -102,7 +102,7 @@ All part-worths keep their sign and their significance at the 5% level; the bran
 **Findings.**
 
 - Price matters most, then usage, then the streaming bundle. Cloud storage alone adds nothing measurable; the value of the bundle comes from streaming.
-- Brand effects are much smaller than the raw shares in step 2 suggested (Claude chosen 44.6%). Part of Claude's raw share came from appearing in attractive plans (Claude was at EUR 20.99 only twice, ChatGPT five times). This shows why the model is needed.
+- Brand effects are much smaller than the raw shares in step 2 suggested (Claude chosen 44.6%). Most of Claude's raw share came from appearing in attractive plans (Claude was at EUR 20.99 only twice, ChatGPT five times, and free three times, the others twice). With the same plans but both brand part-worths set to zero, m2 still gives Claude 39.2% of the choices (`share_by_brand()`); the brand adds about five points. This shows why the model is needed.
 
 ## Step 4: willingness to pay
 
@@ -166,7 +166,7 @@ With 52 respondents the observed shares are themselves uncertain. Exact 95% inte
 
 **Findings.**
 
-- About three quarters would stay on a free tier; the low-cost plan is the most attractive paid plan, with 2.5 times the share of any EUR 20.99 plan.
+- About three quarters would stay on a free tier; the low-cost plan is the most attractive paid plan, with about 2.4 times the share of any EUR 20.99 plan (12.8% against 5.3%).
 - Among the regular plans, Google's bundle leads although Gemini is the least preferred brand: streaming more than makes up for the brand.
 - Price is the strongest lever for the bundle; dropping streaming would halve its share.
 
@@ -178,7 +178,7 @@ With 52 respondents the observed shares are themselves uncertain. Exact 95% inte
 
 **Two decisions.**
 
-1. **MNL or mixed?** `lrtest(m2, m2.mixed)`: chi2 = 115.7, df = 8, **p < 0.001**. People differ significantly.
+1. **MNL or mixed?** Against the reported mixed model (200 draws), `lrtest(m2, m2.mixed.b)`: chi2 = 109.0, df = 8, **p < 0.001** (with the default 40 draws, `lrtest(m2, m2.mixed)`: chi2 = 115.7). People differ significantly.
 2. **Uncorrelated or correlated random part-worths?** Uncorrelated: each part-worth varies across people independently (8 means + 8 SDs = 16 parameters). Correlated: also how pairs of part-worths move together across people, e.g. someone who dislikes EUR 7.99 also dislikes EUR 20.99 (8 means + 36 covariance terms = 44 parameters). The correlated model fits better (chi2 = 110.5, df = 28, p < 0.001 with 40 draws; chi2 = 130.3, p < 0.001 with 200 draws), **but its estimates are not stable** (step 7b).
 
 **Stability check (7b).** `mlogit` approximates the mixed model with 40 random draws by default. Re-estimated with 200 Halton draws:
