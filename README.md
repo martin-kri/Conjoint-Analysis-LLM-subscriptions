@@ -145,7 +145,7 @@ The Google Forms export is cleaned in Python (pandas) by `analysis/01_clean_data
 | `data/clean/respondents_clean.csv` | 52, one per respondent | `resp.id`; `Q1` to `Q13` (1/2/3, Q13 is the holdout); the profile answers with short names (`main_study_work`, `main_everyday`, `plan_now`, `past_student_plan`, `hit_limit`, `status`); and the columns built in steps 8 to 10: `plan_free_only`, `plan_full_price`, `plan_student_discount`, `plan_free_offer`, `plan_employer`, `used_chatgpt`, `used_gemini`, `used_claude`, `has_plan`, `student`. Used for the holdout check, the descriptives and the comparisons between groups. |
 | `data/private/respondents_private.csv` | 52, one per respondent | Not in this repository. The same file with all columns, including `age`, `gender`, `field`, `degree` and the free-text answers `used_last_month` and `plan_which`. |
 
-**Privacy.** The repository is public, so it holds no data that could identify a respondent: the raw export (with submission times) and the columns `age`, `gender`, `field`, `degree`, `used_last_month` and `plan_which` stay on the team's computers (`data/raw/` and `data/private/` are in `.gitignore`). None of these columns is used in a model or a test; age, gender and degree only describe the sample. `analysis/02_analysis.R` runs without them and adds them when the private file is present, so every result can be reproduced from this repository except those descriptive counts.
+**Privacy.** The repository is public, so it holds no data that could identify a respondent: the raw export (with submission times) and the columns `age`, `gender`, `field`, `degree`, `used_last_month` and `plan_which` stay on the team's computers (`data/raw/` and `data/private/` are in `.gitignore`). None of these columns is used in a model or a test; age, gender and degree only describe the sample. `analysis/02_analysis.R` runs without them and adds them when the private file is present, so every result can be reproduced from this repository except those descriptive counts. `analysis/make_public_data.py` makes the public file from the private one (the same step runs at the end of `01_clean_data.py`); the list of removed columns and the reasons are at its top.
 
 **The sample.** 52 respondents: 35 students (29 studying, 6 also working), 14 working, 3 neither; 33 men and 19 women; age 20 to 35 (mean 24.6). 42 have some AI plan and 10 use free versions only.
 
@@ -188,7 +188,7 @@ Full results, tests and caveats: `analysis/README.md`. Reference plan: ChatGPT, 
 | `survey/` | The Google Form: question images, the Apps Script that builds the form, the pilot, and the changes made by hand after it |
 | `data/raw/`, `data/private/` | Not in the repository: the Google Forms export and the full cleaned file, kept on the team's computers (see Privacy) |
 | `data/clean/` | The cleaned data: `choices.csv`, `respondents_clean.csv` and `cbc_long.csv` (long format for the models) |
-| `analysis/` | `01_clean_data.py` (data cleaning), `02_analysis.R` (the models), `README.md` (every step and its results), `figures/` |
+| `analysis/` | `01_clean_data.py` (data cleaning), `make_public_data.py` (the public respondent file), `02_analysis.R` (the models), `README.md` (every step and its results), `figures/` |
 | `archive/` | Designs we considered and did not field (see `archive/README.md`) |
 | `install_packages.R` | Installs the R packages (run once) |
 | `references/sources.md` | Price sources and literature |

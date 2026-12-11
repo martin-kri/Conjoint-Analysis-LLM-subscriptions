@@ -52,3 +52,6 @@ rsconnect/
 # Personal survey data: never commit (the repository is public)
 data/raw/
 data/private/
+
+# Python cache
+__pycache__/
