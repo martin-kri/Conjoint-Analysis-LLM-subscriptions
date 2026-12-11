@@ -119,9 +119,9 @@ All seven steps were carried out ("Results" below, details in `analysis/README.m
 
 ## Data and cleaning
 
-The Google Forms export is cleaned in Python (pandas) by `analysis/01_clean_data.py`. Run it from the repository root: `python analysis/01_clean_data.py`. The raw file is never edited by hand.
+The Google Forms export is cleaned in Python (pandas) by `analysis/01_clean_data.py`. Run it from the repository root: `python analysis/01_clean_data.py`. The raw file is never edited by hand. It is not in this repository (see **Privacy** below), so the cleaning step can only be rerun by the team; the analysis runs from the public cleaned files.
 
-**Input.** `data/raw/responses.csv`: the CSV downloaded from Google Forms, 53 answers and 34 columns.
+**Input.** `data/raw/responses.csv`: the CSV downloaded from Google Forms, 53 answers and 34 columns. Kept on the team's computers only.
 
 **Steps.**
 
@@ -135,14 +135,17 @@ The Google Forms export is cleaned in Python (pandas) by `analysis/01_clean_data
 8. Multi-select questions: one 0/1 column per option analysed (`plan_...`, `used_chatgpt`, `used_gemini`, `used_claude`).
 9. Has-a-plan rule: a person has a plan if any answer says so: a plan ticked in the current plan question, a plan named in the follow-up question, or a student plan "still active". 22 people ticked "I only use free versions", but 12 of them also reported a plan elsewhere; after the rule, 42 have a plan and 10 use free versions only.
 10. `age` as a number; `student` = 1 for "Studying" or "Both studying and working"; field and degree are left empty for non-students (5 non-students had answered them anyway, probably with a past degree).
-11. Save the two files below.
+11. Save the files below: two public files and one private file with all columns.
 
 **Output.**
 
 | File | Rows | What it contains |
 |---|---|---|
 | `data/clean/choices.csv` | 52, one per respondent | `resp.id` and `Q1` to `Q12`: the option chosen in each design question (1 = A, 2 = B, 3 = C). The input of step 1 of `analysis/02_analysis.R`. |
-| `data/clean/respondents_clean.csv` | 52, one per respondent | Everything: `resp.id`; `Q1` to `Q13` (1/2/3, Q13 is the holdout); the profile answers with short names (`used_last_month`, `main_study_work`, `main_everyday`, `plan_now`, `plan_which`, `past_student_plan`, `hit_limit`, `status`, `field`, `degree`, `age`, `gender`); and the columns built in steps 8 to 10: `plan_free_only`, `plan_full_price`, `plan_student_discount`, `plan_free_offer`, `plan_employer`, `used_chatgpt`, `used_gemini`, `used_claude`, `has_plan`, `student`. Used for the holdout check, the descriptives and the comparisons between groups. |
+| `data/clean/respondents_clean.csv` | 52, one per respondent | `resp.id`; `Q1` to `Q13` (1/2/3, Q13 is the holdout); the profile answers with short names (`main_study_work`, `main_everyday`, `plan_now`, `past_student_plan`, `hit_limit`, `status`); and the columns built in steps 8 to 10: `plan_free_only`, `plan_full_price`, `plan_student_discount`, `plan_free_offer`, `plan_employer`, `used_chatgpt`, `used_gemini`, `used_claude`, `has_plan`, `student`. Used for the holdout check, the descriptives and the comparisons between groups. |
+| `data/private/respondents_private.csv` | 52, one per respondent | Not in this repository. The same file with all columns, including `age`, `gender`, `field`, `degree` and the free-text answers `used_last_month` and `plan_which`. |
+
+**Privacy.** The repository is public, so it holds no data that could identify a respondent: the raw export (with submission times) and the columns `age`, `gender`, `field`, `degree`, `used_last_month` and `plan_which` stay on the team's computers (`data/raw/` and `data/private/` are in `.gitignore`). None of these columns is used in a model or a test; age, gender and degree only describe the sample. `analysis/02_analysis.R` runs without them and adds them when the private file is present, so every result can be reproduced from this repository except those descriptive counts.
 
 **The sample.** 52 respondents: 35 students (29 studying, 6 also working), 14 working, 3 neither; 33 men and 19 women; age 20 to 35 (mean 24.6). 42 have some AI plan and 10 use free versions only.
 
@@ -183,7 +186,7 @@ Full results, tests and caveats: `analysis/README.md`. Reference plan: ChatGPT, 
 |---|---|
 | `design_price_level/` | **The final design**: scripts and results |
 | `survey/` | The Google Form: question images, the Apps Script that builds the form, the pilot, and the changes made by hand after it |
-| `data/raw/` | The Google Forms export, unchanged |
+| `data/raw/`, `data/private/` | Not in the repository: the Google Forms export and the full cleaned file, kept on the team's computers (see Privacy) |
 | `data/clean/` | The cleaned data: `choices.csv`, `respondents_clean.csv` and `cbc_long.csv` (long format for the models) |
 | `analysis/` | `01_clean_data.py` (data cleaning), `02_analysis.R` (the models), `README.md` (every step and its results), `figures/` |
 | `archive/` | Designs we considered and did not field (see `archive/README.md`) |
@@ -201,7 +204,7 @@ Scripts in `design_price_level/`:
 | `03_sample_size_simulation.R` | Monte Carlo simulation of precision and power for 40 to 100 respondents | 10-20 min |
 | `04_print_questionnaire.R` | Prints the 12 questions in readable form | seconds |
 
-To reproduce the analysis: run `python analysis/01_clean_data.py`, then `analysis/02_analysis.R` with the repository root as working directory (packages `mlogit`, `MASS`, `parallel`, `cluster`; see `analysis/README.md`).
+To reproduce the analysis: run `analysis/02_analysis.R` with the repository root as working directory (packages `mlogit`, `MASS`, `parallel`, `cluster`; see `analysis/README.md`). It uses the public cleaned files in `data/clean/`; `python analysis/01_clean_data.py` recreates them but needs the raw export, which is not public.
 
 To reproduce the design: run `install_packages.R`, set the working directory to `design_price_level/`, then run scripts 01 to 04 in order. Seeds are fixed; every output was reproduced exactly from a clean copy on 13 November 2026 with R 4.3.3, support.CEs 0.7.0, idefix 1.1.0 and mlogit 2.0.0.
 

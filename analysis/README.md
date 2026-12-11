@@ -46,7 +46,7 @@ Reference plan throughout: **ChatGPT, free (EUR 0), 1x usage, nothing extra**. A
 - Usage and extras look flat, and streaming even below "nothing extra". These raw shares mix attributes: plans with more extras were often also the expensive ones. Only the model separates the effects (step 3).
 - Option B was chosen most. Each assistant appears 4 times in each position, so this is not a brand effect; step 3 tests whether position matters.
 
-**Sample.** 52 respondents (15-28 November 2026): 29 studying, 6 studying and working, 14 working, 3 neither; 33 men, 19 women; age 20 to 35 (median 24, mean 24.6). Degree (students): 13 Bachelor's, 21 Master's, 1 other. **42 have some AI plan, 10 use free versions only**: a sample of heavy users. Used in the last month: ChatGPT 34, Claude 33, Gemini 30. Main assistant for study or work: Claude 18, ChatGPT 15, Gemini 11, Copilot 4, other 2, none 2. Hitting the free usage limit: often 14, sometimes 17, never 8, do not use free versions 13.
+**Sample.** 52 respondents (15-28 November 2026): 29 studying, 6 studying and working, 14 working, 3 neither; 33 men, 19 women; age 20 to 35 (median 24, mean 24.6). Degree (students): 13 Bachelor's, 21 Master's, 1 other. (Gender, age and degree are not in the public data; the script prints them only when the private file is present.) **42 have some AI plan, 10 use free versions only**: a sample of heavy users. Used in the last month: ChatGPT 34, Claude 33, Gemini 30. Main assistant for study or work: Claude 18, ChatGPT 15, Gemini 11, Copilot 4, other 2, none 2. Hitting the free usage limit: often 14, sometimes 17, never 8, do not use free versions 13.
 
 ## Step 3: the multinomial logit, what form the model takes
 

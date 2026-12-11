@@ -77,11 +77,20 @@ round(prop.table(xtabs(choice ~ alt, data = cbc)), 3)
 
 # ---- Who answered ---------------------------------------------------
 resp <- read.csv("data/clean/respondents_clean.csv")
+# Age, gender and degree are not in the public file (privacy). They only describe the
+# sample, so the analysis runs without them; with our private file they are added here.
+if (file.exists("data/private/respondents_private.csv")) {
+  resp <- merge(resp, read.csv("data/private/respondents_private.csv")[, c("resp.id", "age", "gender", "degree")],
+                by = "resp.id")
+}
+has.personal <- all(c("age", "gender", "degree") %in% names(resp))
 nrow(resp)                                   # 52
 table(resp$status)
-table(resp$gender)
-summary(resp$age)
-table(resp$degree, useNA = "ifany")
+if (has.personal) {
+  print(table(resp$gender))
+  print(summary(resp$age))
+  print(table(resp$degree, useNA = "ifany"))
+}
 table(resp$has_plan)                         # 1 = has some AI plan
 colSums(resp[, c("used_chatgpt", "used_gemini", "used_claude")])   # used in the last month
 table(resp$main_study_work)
@@ -484,15 +493,18 @@ round(sapply(pw.vars, function(v) t.test(PW.ind[[v]] ~ PW.ind$segment)$p.value),
 
 # Who is in each segment?
 prof <- merge(PW.ind[, c("resp.id", "segment")],
-              resp[, c("resp.id", "student", "has_plan", "used_chatgpt", "used_gemini",
-                       "used_claude", "main_study_work", "hit_limit", "gender", "age")],
+              resp[, intersect(c("resp.id", "student", "has_plan", "used_chatgpt", "used_gemini",
+                                 "used_claude", "main_study_work", "hit_limit", "gender", "age"),
+                               names(resp))],
               by = "resp.id")
 with(prof, table(segment, student))
 with(prof, table(segment, has_plan))
 with(prof, table(segment, main_study_work))
 with(prof, table(segment, hit_limit))
-with(prof, table(segment, gender))
-with(prof, by(age, segment, mean))
+if (has.personal) {
+  print(with(prof, table(segment, gender)))
+  print(with(prof, by(age, segment, mean)))
+}
 aggregate(cbind(used_chatgpt, used_gemini, used_claude) ~ segment, data = prof, FUN = mean)
 
 # Are the profile differences significant? (simulated p-values: small cells)

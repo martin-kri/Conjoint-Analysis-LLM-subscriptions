@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 
 df = pd.read_csv("data/raw/responses.csv", dtype=str)
@@ -162,8 +163,19 @@ print(df["degree"].value_counts(dropna=False))     # Master's 21, Bachelor's 13,
 # put resp.id as the first column
 df = df[["resp.id"] + [c for c in df.columns if c != "resp.id"]]
 
-# everything, one row per respondent (Q13 is here, for the holdout check)
-df.to_csv("data/clean/respondents_clean.csv", index=False)
+# Privacy: the repository is public, so the public file leaves out everything that could
+# identify a respondent and is not needed for any result: age, gender, field and degree
+# (only used to describe the sample) and the two raw answers that contain free text
+# (used_last_month and plan_which; their yes/no columns used_* and plan_* stay).
+private_cols = ["age", "gender", "field", "degree", "used_last_month", "plan_which"]
+
+# everything, one row per respondent, kept only on our own computers
+# (data/raw/ and data/private/ are in .gitignore)
+os.makedirs("data/private", exist_ok=True)
+df.to_csv("data/private/respondents_private.csv", index=False)
+
+# public version, one row per respondent (Q13 is here, for the holdout check)
+df.drop(columns=private_cols).to_csv("data/clean/respondents_clean.csv", index=False)
 
 # only the 12 design questions: the table make_long_data() in R expects
 df[["resp.id"] + qs[:12]].to_csv("data/clean/choices.csv", index=False)
