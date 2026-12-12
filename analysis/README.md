@@ -4,7 +4,7 @@ This folder holds the analysis of the survey: `01_clean_data.py` (data cleaning,
 
 **How to run.** Open the repository as an RStudio project (the working directory must be the repository root) and run `analysis/02_analysis.R` from the top. It needs the packages `mlogit`, `MASS`, `parallel` and `cluster`, and `BootCI.predict.mnl.R` (bootstrap intervals for preference shares) saved in `analysis/`. The functions `predict.mnl`, `sensitivity.mnl` and `predict.mixed.mnl` are adapted from Chapman & Feit (2019); `BootCI.predict.mnl.R` comes from the material of the course this project was made for. Results below are from R 4.5.1 and mlogit (built under R 4.5.3).
 
-**Figures** are saved to `analysis/figures/`: sensitivity chart (step 6), heterogeneity of the part-worths (step 7), EUR 20.99 part-worth by plan (step 8b), silhouette width by number of clusters and silhouette plot of the 2 segments (step 9).
+**Figures** are saved to `analysis/figures/`: sensitivity chart (step 6), heterogeneity of the part-worths (step 7), EUR 20.99 part-worth by plan (step 8b), silhouette width by number of clusters, silhouette plot of the 2 segments and a map of the two tendencies (`tendencies_map.png`) (step 9).
 
 **The logic of the analysis.**
 
@@ -294,7 +294,7 @@ How the segments are formed:
 
 (`analysis/figures/silhouette_by_k.png`)
 
-**Choice: 2 segments** (open point for the team, see the end of this file). All widths are far below the 0.5 rule of thumb, so there is **no strong segment structure**: preferences vary along a continuum rather than falling into separate groups. 7 and 8 clusters score highest only because of clusters of 2 to 3 people, which inflate the average (Rousseeuw 1987); 5 clusters is too fine for 52 respondents. 2 segments (26 and 26) is the only usable solution with both groups large enough to describe. Silhouette width per segment (`analysis/figures/silhouette_2_segments.png`): A 0.11 (4 respondents with negative widths, closer to B than to A), B 0.21.
+**Choice: 2 segments** (open point for the team, see the end of this file). All widths are far below the 0.5 rule of thumb, so there is **no strong segment structure**: preferences vary along a continuum rather than falling into separate groups. 7 and 8 clusters score highest only because of clusters of 2 to 3 people, which inflate the average (Rousseeuw 1987); 5 clusters is too fine for 52 respondents. 2 segments (26 and 26) is the only usable solution with both groups large enough to describe. Silhouette width per segment (`analysis/figures/silhouette_2_segments.png`): A 0.11, B 0.21; 4 respondents have negative widths (3 in A, 1 in B), so they are closer to the other segment. The map of the two tendencies (`analysis/figures/tendencies_map.png`) shows all 52 respondents on their eight part-worths reduced to two dimensions, and on the two part-worths that separate them most (EUR 20.99 and 10x usage).
 
 **The segments.** Part-worths averaged within each segment; euro values = part-worth / (utility lost per euro from free to EUR 20.99 in that segment), for describing the segments, not as exact willingness to pay.
 

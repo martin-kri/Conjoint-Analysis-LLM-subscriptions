@@ -58,3 +58,6 @@
 
 ## 11 December 2026
 - **Public data script.** After the team removed the personal data from the repository history, Claude wrote `analysis/make_public_data.py`, which makes the public respondent file from the private one, so the step is documented and anyone in the team can repeat it; `01_clean_data.py` now uses the same function. Claude checked that both give a file identical to the one in the repository and updated `README.md` and `.gitignore`.
+
+## 12 December 2026
+- **Map of the two tendencies.** At the team's request, Claude added step 9c to `analysis/02_analysis.R`, which draws `analysis/figures/tendencies_map.png` (the respondents on their part-worths, coloured by tendency, with the group centres and the respondents closer to the other group), with the labels the team asked for. Claude ran the script to check the figure and corrected the description of the silhouette plot in `analysis/README.md` (the 4 respondents with negative widths are 3 in A and 1 in B).

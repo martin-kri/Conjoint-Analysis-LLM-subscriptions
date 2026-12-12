@@ -479,6 +479,52 @@ dev.off()
 PW.ind$segment <- factor(seg$clustering, labels = LETTERS[1:k])
 table(PW.ind$segment)
 
+# ---- Step 9c: picture of the two tendencies ----------------------------
+# (a) all eight part-worths on a 2-D map: same standardisation as pam(stand = TRUE),
+#     i.e. centre and divide by the mean absolute deviation, then principal components
+# (b) the two part-worths that separate the groups most
+Z  <- scale(data_for_clustering, center = TRUE,
+            scale = apply(data_for_clustering, 2, function(v) mean(abs(v - mean(v)))))
+pc <- prcomp(Z, center = FALSE, scale. = FALSE)
+ve <- round(100 * pc$sdev^2 / sum(pc$sdev^2))          # % of variation per component
+S  <- pc$x[, 1:2]
+if (cor(S[, 1], PW.ind$price20.99) < 0) S[, 1] <- -S[, 1]   # right = less put off by price
+
+col  <- c(A = "#257de0", B = "#f47230"); pchs <- c(A = 16, B = 17); ink <- "#333333"
+segc <- col[as.character(PW.ind$segment)]; segp <- pchs[as.character(PW.ind$segment)]
+med  <- seg$id.med                                         # rows of the two medoids
+medp <- c(21, 24)[as.integer(PW.ind$segment[med])]
+neg  <- which(seg$silinfo$widths[order(as.integer(rownames(seg$silinfo$widths))), "sil_width"] < 0)
+n.seg <- table(PW.ind$segment)
+
+png("analysis/figures/tendencies_map.png", width = 2200, height = 1080, res = 200)
+par(mfrow = c(1, 2), oma = c(0, 0, 2.2, 0), mar = c(4.6, 4.6, 2.4, 1), mgp = c(2.6, 0.7, 0),
+    col.axis = ink, col.lab = ink, fg = "#999999", las = 1)
+plot(S, type = "n", xlab = paste0("Component 1 (", ve[1], "% of the variation)"),
+     ylab = paste0("Component 2 (", ve[2], "%)"))
+abline(h = pretty(S[, 2]), v = pretty(S[, 1]), col = "#e6e6e6")
+points(S, col = segc, pch = segp, cex = 1.25)
+points(S[neg, , drop = FALSE], pch = 1, cex = 2.1, col = ink, lwd = 1.2)
+points(S[med, , drop = FALSE], pch = medp, bg = col[as.character(PW.ind$segment[med])], col = ink, cex = 2.2, lwd = 1.5)
+title("a) All eight part-worths, reduced to two dimensions", adj = 0, cex.main = 0.95, font.main = 1, col.main = ink)
+plot(PW.ind$price20.99, PW.ind$usage10x, type = "n",
+     xlab = "Part-worth of EUR 20.99 (vs free)", ylab = "Part-worth of 10x usage (vs 1x)")
+abline(h = pretty(PW.ind$usage10x), v = pretty(PW.ind$price20.99), col = "#e6e6e6")
+points(PW.ind$price20.99, PW.ind$usage10x, col = segc, pch = segp, cex = 1.25)
+points(PW.ind$price20.99[med], PW.ind$usage10x[med], pch = medp,
+       bg = col[as.character(PW.ind$segment[med])], col = ink, cex = 2.2, lwd = 1.5)
+title("b) The two part-worths that separate the groups most", adj = 0, cex.main = 0.95, font.main = 1, col.main = ink)
+par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
+plot(0, 0, type = "n", bty = "n", xaxt = "n", yaxt = "n", xlab = "", ylab = "")
+legend("top", horiz = TRUE, bty = "n", cex = 0.82, text.col = ink, inset = 0.005, x.intersp = 0.8,
+       text.width = NA,   # each label its own width
+       legend = c(sprintf("Tendency A: usage seekers (%d)", n.seg[["A"]]),
+                  sprintf("Tendency B: price-sensitive (%d)", n.seg[["B"]]),
+                  "group centre (medoid)", "closer to the other group"),
+       pch = c(16, 17, 21, 1), col = c(col, ink, ink), pt.bg = c(NA, NA, "#bbbbbb", NA),
+       pt.cex = c(1.2, 1.2, 1.6, 1.8))
+dev.off()
+
 # What does each segment value? Average part-worths
 seg.means <- aggregate(PW.ind[, pw.vars], by = list(segment = PW.ind$segment), FUN = mean)
 rownames(seg.means) <- seg.means$segment
