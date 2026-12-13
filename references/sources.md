@@ -4,6 +4,7 @@
 The final design (`design_price_level/`) uses EUR 0 / 7.99 / 20.99: EUR 0 is today's free tier, EUR 7.99 is close to ChatGPT Go (about EUR 8) and EUR 20.99 to the regular price of the paid plans (about EUR 21-25). The archived free-option design used Google's real student and regular prices (EUR 5.49 / 12.99 / 21.99).
 
 - Google student offers in Italy: screenshot `google_student_offers_screenshot_2026-11-08.png` (AI Pro EUR 5.49/month for up to 4 years, AI Pro + YouTube Premium EUR 12.99/month, then EUR 21.99/month)
+- ChatGPT pricing in Italy: screenshot `chatgpt_pricing_screenshot_2026-12-13.png` of https://chatgpt.com/pricing/ (Free EUR 0, Go EUR 8, Plus EUR 23 a month)
 - Gemini usage limits by plan (AI Plus 2x, AI Pro 4x the standard limits): https://support.google.com/gemini/answer/17004136
 - Gemini limits are compute-based, with no fixed number of prompts: https://www.ai-toolbox.co/gemini-management-and-productivity/gemini-usage-limits-2026
 - AI assistant prices in Italy (paid plans around EUR 21-25 a month): https://tech-insider.org/it/best-ai-chatbots/
