@@ -4,7 +4,7 @@ This folder holds the analysis of the survey: `01_clean_data.py` (data cleaning,
 
 **How to run.** Open the repository as an RStudio project (the working directory must be the repository root) and run `analysis/02_analysis.R` from the top. It needs the packages `mlogit`, `MASS`, `parallel` and `cluster`, and `BootCI.predict.mnl.R` (bootstrap intervals for preference shares) saved in `analysis/`. The functions `predict.mnl`, `sensitivity.mnl` and `predict.mixed.mnl` are adapted from Chapman & Feit (2019); `BootCI.predict.mnl.R` comes from the material of the course this project was made for. Results below are from R 4.5.1 and mlogit (built under R 4.5.3).
 
-**Figures** are saved to `analysis/figures/`: sensitivity chart (step 6), heterogeneity of the part-worths (step 7), EUR 20.99 part-worth by plan (step 8b), silhouette width by number of clusters, silhouette plot of the 2 segments and a map of the two tendencies (`tendencies_map.png`) (step 9).
+**Figures** are saved to `analysis/figures/`: sensitivity chart (step 6), heterogeneity of the part-worths (step 7), EUR 20.99 part-worth by plan (step 8b), silhouette width by number of clusters, silhouette plot of the 2 groups and a map of the two tendencies (`tendencies_map.png`) (step 9).
 
 **The logic of the analysis.**
 
@@ -276,9 +276,9 @@ Students in the sample run into the limits of free versions much more often and 
 
 **Question.** Are there groups of respondents with similar preferences, and who is in them?
 
-**What.** PAM clustering (partitioning around medoids) with the average silhouette width to choose the number of clusters (Rousseeuw 1987). We cluster on **preferences**: each respondent's 8 individual part-worths from step 8b. The profile variables are not used to form the segments; they are used afterwards to describe them.
+**What.** PAM clustering (partitioning around medoids) with the average silhouette width to choose the number of clusters (Rousseeuw 1987). We cluster on **preferences**: each respondent's 8 individual part-worths from step 8b. The profile variables are not used to form the groups; they are used afterwards to describe them.
 
-How the segments are formed:
+How the groups are formed:
 
 1. Each respondent is described by 8 numbers, their part-worths.
 2. The 8 part-worths are standardized (`stand = TRUE`), so that EUR 20.99 (range about -10 to 0) does not dominate just because its numbers are larger.
@@ -294,11 +294,11 @@ How the segments are formed:
 
 (`analysis/figures/silhouette_by_k.png`)
 
-**Choice: 2 segments** (open point for the team, see the end of this file). All widths are far below the 0.5 rule of thumb, so there is **no strong segment structure**: preferences vary along a continuum rather than falling into separate groups. 7 and 8 clusters score highest only because of clusters of 2 to 3 people, which inflate the average (Rousseeuw 1987); 5 clusters is too fine for 52 respondents. 2 segments (26 and 26) is the only usable solution with both groups large enough to describe. Silhouette width per segment (`analysis/figures/silhouette_2_segments.png`): A 0.11, B 0.21; 4 respondents have negative widths (3 in A, 1 in B), so they are closer to the other segment. The map of the two tendencies (`analysis/figures/tendencies_map.png`) shows all 52 respondents on their eight part-worths reduced to two dimensions, and on the two part-worths that separate them most (EUR 20.99 and 10x usage).
+**Choice: 2 groups, reported as two tendencies** (decided by the team). All widths are far below the 0.5 rule of thumb, so there is **no strong segment structure**: preferences vary along a continuum rather than falling into separate groups. 7 and 8 clusters score highest only because of clusters of 2 to 3 people, which inflate the average (Rousseeuw 1987); 5 clusters is too fine for 52 respondents. 2 groups (26 and 26) is the only usable solution with both groups large enough to describe. Silhouette width per group (`analysis/figures/silhouette_2_segments.png`): A 0.11, B 0.21; 4 respondents have negative widths (3 in A, 1 in B), so they are closer to the other group. The map of the two tendencies (`analysis/figures/tendencies_map.png`) shows all 52 respondents on their eight part-worths reduced to two dimensions, and on the two part-worths that separate them most (EUR 20.99 and 10x usage).
 
-**The segments.** Part-worths averaged within each segment; euro values = part-worth / (utility lost per euro from free to EUR 20.99 in that segment), for describing the segments, not as exact willingness to pay.
+**The two tendencies.** Part-worths averaged within each tendency; euro values = part-worth / (utility lost per euro from free to EUR 20.99 in that tendency), for describing the tendencies, not as exact willingness to pay.
 
-| | Segment A: "usage seekers" (26) | Segment B: "price-sensitive" (26) |
+| | Tendency A: usage seekers (26) | Tendency B: price-sensitive (26) |
 |---|---|---|
 | EUR 7.99 / EUR 20.99 (vs free) | -1.35 / -4.25 | -2.94 / -7.88 |
 | 10x usage | +2.37 (EUR 11.67/month) | +1.73 (EUR 4.60) |
@@ -308,11 +308,11 @@ How the segments are formed:
 | Claude vs ChatGPT | +0.45 (EUR 2.22) | +0.29 (EUR 0.77) |
 | Gemini vs ChatGPT | -0.26 (EUR -1.30) | -0.16 (EUR -0.43) |
 
-The segments differ significantly on EUR 7.99, EUR 20.99 and 10x usage (t-tests, p < 0.001), not on brand, 4x usage or extras (p = 0.33 to 0.82). These tests only show which part-worths separate the segments; they are not a test of whether segments exist, since the clustering built the groups from the same values. The split follows price because the two price part-worths move together (correlation about 0.9, step 7b) and are where people differ most (step 7).
+The tendencies differ significantly on EUR 7.99, EUR 20.99 and 10x usage (t-tests, p < 0.001), not on brand, 4x usage or extras (p = 0.33 to 0.82). These tests only show which part-worths separate the tendencies; they are not a test of whether separate groups exist, since the clustering built the groups from the same values. The split follows price because the two price part-worths move together (correlation about 0.9, step 7b) and are where people differ most (step 7).
 
-**Who is in each segment.**
+**Who is in each tendency.**
 
-| | Segment A | Segment B | p |
+| | Tendency A | Tendency B | p |
 |---|---|---|---|
 | Students | 23 of 26 | 12 of 26 | 0.004 |
 | Has an AI plan | 23 | 19 | 0.30 |
@@ -326,12 +326,12 @@ The segments differ significantly on EUR 7.99, EUR 20.99 and 10x usage (t-tests,
 
 **Findings.**
 
-- **Segment A, usage seekers:** mostly students, many of them Claude users, and 10 of 26 do not use free versions at all. Much less put off by price; they would pay over EUR 11 a month for 10x usage, more than a low-cost plan but still below EUR 20.99.
-- **Segment B, price-sensitive:** most of the non-students, and all respondents who use Copilot, another assistant or none for study or work. 10x usage is worth only about EUR 4.60 a month to them; free tiers suit them.
-- **The streaming bundle is below Google's EUR 7.50 in both segments**, even for the usage seekers (EUR 5.51): the conclusion of step 4 holds across segments, not only on average.
+- **Tendency A, usage seekers:** mostly students, many of them Claude users, and 10 of 26 do not use free versions at all. Much less put off by price; they would pay over EUR 11 a month for 10x usage, more than a low-cost plan but still below EUR 20.99.
+- **Tendency B, price-sensitive:** most of the non-students, and all respondents who use Copilot, another assistant or none for study or work. 10x usage is worth only about EUR 4.60 a month to them; free tiers suit them.
+- **The streaming bundle is below Google's EUR 7.50 in both tendencies**, even for the usage seekers (EUR 5.51): the conclusion of step 4 holds in both tendencies, not only on average.
 - Consistent with step 8b (students less price-sensitive than non-students) and with the profile answers there: students hit the free limit more often and pay for plans themselves more often, non-students more often have employer-paid plans.
 
-**Caveat.** Low silhouette (0.16): the two segments describe two tendencies in the sample, not sharply separated groups; with 26 respondents each, the profile comparisons are indicative.
+**Caveat.** Low silhouette (0.16): the two groups describe two tendencies in the sample, not sharply separated groups; with 26 respondents each, the profile comparisons are indicative.
 
 ## References
 
@@ -339,7 +339,3 @@ The segments differ significantly on EUR 7.99, EUR 20.99 and 10x usage (t-tests,
 - Krinsky, I., & Robb, A. L. (1986). On approximating the statistical properties of elasticities. *The Review of Economics and Statistics*, 68(4), 715-719.
 - Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. *Journal of Computational and Applied Mathematics*, 20, 53-65.
 - Shampanier, K., Mazar, N., & Ariely, D. (2007). Zero as a special price: The true value of free products. *Marketing Science*, 26(6), 742-757.
-
-## Open points for the team
-
-**Number of segments (step 9).** Average silhouette width for 2 to 8 clusters: 0.160 (2), 0.115 (3), 0.139 (4), 0.172 (5), 0.158 (6), 0.180 (7), 0.222 (8); smallest cluster 26, 11, 9, 7, 5, 3, 2 respondents. All are far below the 0.5 rule of thumb: there is no strong segment structure. 7 and 8 clusters have the highest widths, but only because of clusters of 2 to 3 people, which inflate the average (Rousseeuw 1987 warns about this). 5 clusters (0.17, smallest 7) is too fine for 52 respondents. For now we use **2 segments** (0.16, 26 and 26): the only usable solution with both groups large enough to describe, presented as two tendencies rather than sharply separated groups. To decide together: 2 segments, 5 segments, or report only that there is no clear segment structure.

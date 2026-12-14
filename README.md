@@ -10,7 +10,7 @@ A choice-based conjoint study of AI assistant plans (ChatGPT, Gemini, Claude). I
 
 **28-30 November 2026: the survey is closed and the data are cleaned.** 53 answers were collected (15 to 28 November); after removing one double submission, **52 respondents** are analysed. The cleaning is described under "Data and cleaning".
 
-**2-5 December 2026: the analysis is done.** `analysis/02_analysis.R` fits the models in R: multinomial logit, willingness to pay, holdout check, preference shares, mixed logit and segmentation. The main findings are under "Results"; `analysis/README.md` records every step, its results and the open points for the team, and the figures are in `analysis/figures/`.
+**2-5 December 2026: the analysis is done.** `analysis/02_analysis.R` fits the models in R: multinomial logit, willingness to pay, holdout check, preference shares, mixed logit and segmentation. The main findings are under "Results"; `analysis/README.md` records every step and its results, and the figures are in `analysis/figures/`.
 
 ## Research questions
 
@@ -163,7 +163,7 @@ Full results, tests and caveats: `analysis/README.md`. Reference plan: ChatGPT, 
 
 **4. The streaming bundle.** Adding streaming to cloud storage is worth **EUR 3.38 (1.71 to 4.97)**, about half of the EUR 7.50 Google charges; none of 10,000 simulation draws reaches EUR 7.50. Still, among the EUR 20.99 plans Google's bundle has the highest share (5.3%; 7.9% in the mixed logit), because streaming more than makes up for the weaker brand; without streaming its share would halve, and at EUR 7.99 it would rise to about 30%.
 
-**5. Differences between people.** Preferences differ significantly (mixed logit, p < 0.001), most of all on price and brand; almost everyone values more usage and streaming positively. Recent users of Claude or Gemini value that brand more. **Students are less price-sensitive than non-students** (p = 0.042): in the sample they hit free usage limits more often and more often pay for a plan themselves, while non-students more often have a plan paid by their employer. Having a plan makes no significant difference (only 10 respondents use free versions only). Clustering the individual part-worths gives no strong segment structure (silhouette width 0.16); the two-segment solution separates **usage seekers** (26, mostly students; 10x usage worth about EUR 11.67) from **price-sensitive** respondents (26, most non-students; about EUR 4.60). The streaming bundle is worth less than EUR 7.50 in both.
+**5. Differences between people.** Preferences differ significantly (mixed logit, p < 0.001), most of all on price and brand; almost everyone values more usage and streaming positively. Recent users of Claude or Gemini value that brand more. **Students are less price-sensitive than non-students** (p = 0.042): in the sample they hit free usage limits more often and more often pay for a plan themselves, while non-students more often have a plan paid by their employer. Having a plan makes no significant difference (only 10 respondents use free versions only). Clustering the individual part-worths gives no strong segment structure (silhouette width 0.16); the two-group solution, reported as two tendencies, separates **usage seekers** (26, mostly students; 10x usage worth about EUR 11.67) from **price-sensitive** respondents (26, most non-students; about EUR 4.60). The streaming bundle is worth less than EUR 7.50 in both.
 
 ## Limitations
 
@@ -177,7 +177,7 @@ Full results, tests and caveats: `analysis/README.md`. Reference plan: ChatGPT, 
 - **The mixed logit with correlated part-worths** (44 parameters from 52 respondents) was not stable across simulation draws; the uncorrelated model is used, and only correlations between levels of the same attribute are reported.
 - **Normal distributions for the part-worths** put about 8% of respondents at a positive part-worth for EUR 7.99 against free, an artifact of the normal shape.
 - **Preference shares** from the multinomial logit overstate similar alternatives such as the three free tiers (independence of irrelevant alternatives), and the bootstrap intervals, which resample choice tasks rather than respondents, are probably somewhat too narrow.
-- **Segments are weak** (silhouette width 0.16) and groups are small; group and segment comparisons are indicative.
+- **The two tendencies are weak** (silhouette width 0.16) and groups are small; group and tendency comparisons are indicative.
 - **Usage is a label.** "4x the free version" means different things to different people; we measure the value of the label firms actually use.
 
 ## Repository
