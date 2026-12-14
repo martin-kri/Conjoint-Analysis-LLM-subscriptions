@@ -511,6 +511,7 @@ plot(PW.ind$price20.99, PW.ind$usage10x, type = "n",
      xlab = "Part-worth of EUR 20.99 (vs free)", ylab = "Part-worth of 10x usage (vs 1x)")
 abline(h = pretty(PW.ind$usage10x), v = pretty(PW.ind$price20.99), col = "#e6e6e6")
 points(PW.ind$price20.99, PW.ind$usage10x, col = segc, pch = segp, cex = 1.25)
+points(PW.ind$price20.99[neg], PW.ind$usage10x[neg], pch = 1, cex = 2.1, col = ink, lwd = 1.2)
 points(PW.ind$price20.99[med], PW.ind$usage10x[med], pch = medp,
        bg = col[as.character(PW.ind$segment[med])], col = ink, cex = 2.2, lwd = 1.5)
 title("b) The two part-worths that separate the groups most", adj = 0, cex.main = 0.95, font.main = 1, col.main = ink)

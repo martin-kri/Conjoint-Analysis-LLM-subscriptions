@@ -64,3 +64,4 @@
 
 ## 13-14 December 2026
 - **Documentation.** At the team's request, Claude updated `analysis/README.md` and `README.md` to call the two groups tendencies, as in the report, and removed the number of segments from the open points, since the team has decided it.
+- **Map of the two tendencies.** At the team's request, Claude changed step 9c of `analysis/02_analysis.R` so that the respondents closer to the other group are circled in both panels of the map, not only in panel (a).
